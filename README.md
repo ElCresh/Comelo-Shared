@@ -18,3 +18,16 @@ pub dependency from git.
 npm install
 npm run build
 ```
+
+## Regenerating the textures
+
+The textures in `assets/textures` are processed from CC0 sources listed in `assets/CREDITS.md`.
+Download the 1K JPG zip of each asset from [ambientCG](https://ambientcg.com/), unzip each into
+its own folder named after the asset id (for example `<source-dir>/Wood092/`), then run:
+
+```bash
+npm install
+node tools/textures.mjs <source-dir>
+```
+
+The script crops, tiles, desaturates, lowers the contrast and exports WebP files under 60 KB.
