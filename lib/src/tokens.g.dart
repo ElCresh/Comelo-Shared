@@ -54,7 +54,7 @@ class EntroSizes {
   static const double padText = 15;
   static const double title = 18;
   static const double body = 15;
-  static const double padLine = 24;
+  static const double padLine = 32;
 }
 
 class EntroFonts {
