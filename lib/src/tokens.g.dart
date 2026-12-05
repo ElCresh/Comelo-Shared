@@ -66,14 +66,14 @@ class EntroFonts {
 class EntroShapeLabels {
   EntroShapeLabels._();
   static const Map<String, Rect> rects = {
-    'jar': Rect.fromLTWH(6, 46, 52, 24),
-    'bottle': Rect.fromLTWH(6, 46, 52, 24),
-    'can': Rect.fromLTWH(6, 46, 52, 24),
-    'box': Rect.fromLTWH(6, 46, 52, 24),
-    'carton': Rect.fromLTWH(6, 46, 52, 24),
-    'bag': Rect.fromLTWH(6, 46, 52, 24),
-    'tray': Rect.fromLTWH(6, 46, 52, 24),
-    'egg-carton': Rect.fromLTWH(6, 46, 52, 24),
-    'generic': Rect.fromLTWH(6, 46, 52, 24),
+    'jar': Rect.fromLTWH(11, 38, 42, 26),
+    'bottle': Rect.fromLTWH(15, 46, 34, 22),
+    'can': Rect.fromLTWH(12, 32, 40, 30),
+    'box': Rect.fromLTWH(11, 36, 36, 30),
+    'carton': Rect.fromLTWH(11, 42, 32, 26),
+    'bag': Rect.fromLTWH(14, 32, 36, 28),
+    'tray': Rect.fromLTWH(12, 58, 40, 14),
+    'egg-carton': Rect.fromLTWH(10, 61, 44, 13),
+    'generic': Rect.fromLTWH(13, 36, 38, 28),
   };
 }

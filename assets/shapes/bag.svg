@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 80">
+  <defs>
+    <linearGradient id="round" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.3"/>
+      <stop offset="0.25" stop-color="#fff" stop-opacity="0.12"/>
+      <stop offset="0.6" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.32"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M10 4 H54 V13 Q59 42 54 70 V77 H10 V70 Q5 42 10 13 Z" fill="currentColor"/>
+  <path d="M10 4 H54 V13 Q59 42 54 70 V77 H10 V70 Q5 42 10 13 Z" fill="url(#round)"/>
+  <path d="M10 4 H54 V12 H10 Z M10 70 H54 V77 H10 Z" fill="#000" fill-opacity="0.18"/>
+  <path d="M13 5 V11 M17 5 V11 M21 5 V11 M25 5 V11 M29 5 V11 M33 5 V11 M37 5 V11 M41 5 V11 M45 5 V11 M49 5 V11 M13 71 V76 M17 71 V76 M21 71 V76 M25 71 V76 M29 71 V76 M33 71 V76 M37 71 V76 M41 71 V76 M45 71 V76 M49 71 V76" stroke="#000" stroke-opacity="0.2"/>
+  <path d="M10 12 H54 M10 70 H54" stroke="#fff" stroke-opacity="0.3"/>
+  <path d="M10 4 H54 V13 Q59 42 54 70 V77 H10 V70 Q5 42 10 13 Z" fill="none" stroke="#000" stroke-opacity="0.4" stroke-linejoin="round"/>
+  <path d="M13 15 Q10 40 13 66 H16 Q13 40 16 15 Z" fill="url(#gloss)"/>
+</svg>

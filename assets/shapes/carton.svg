@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 80">
+  <defs>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.1"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.12"/>
+    </linearGradient>
+  </defs>
+  <path d="M12 10 H42 L44 5 H14 Z" fill="currentColor"/>
+  <path d="M12 10 H42 L44 5 H14 Z" fill="#000" fill-opacity="0.12"/>
+  <path d="M8 28 L14 12 H42 L46 28 Z" fill="currentColor"/>
+  <path d="M8 28 L14 12 H42 L46 28 Z" fill="#fff" fill-opacity="0.3"/>
+  <path d="M46 28 L42 12 L44 10 L54 21 Z" fill="currentColor"/>
+  <path d="M46 28 L42 12 L44 10 L54 21 Z" fill="#000" fill-opacity="0.38"/>
+  <path d="M46 28 L54 21 V71 L46 77 Z" fill="currentColor"/>
+  <path d="M46 28 L54 21 V71 L46 77 Z" fill="#000" fill-opacity="0.28"/>
+  <rect x="8" y="28" width="38" height="49" fill="currentColor"/>
+  <rect x="8" y="28" width="38" height="49" fill="url(#light)"/>
+  <rect x="12" y="10" width="30" height="2" fill="#000" fill-opacity="0.25"/>
+  <path d="M14 7.5 H43" stroke="#000" stroke-opacity="0.15"/>
+  <path d="M8 28 L14 12 H12 V10 L14 5 H44 L42 10 L54 21 V71 L46 77 H8 Z M8 28 H46 L42 12 M46 28 L54 21 M46 28 V77" fill="none" stroke="#000" stroke-opacity="0.4" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 80">
+  <defs>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.22"/>
+    </linearGradient>
+    <radialGradient id="dome" cx="0.4" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.2"/>
+    </radialGradient>
+  </defs>
+  <path d="M4 58 Q4 50 11 50 Q18 50 18 56 Q18 50 25 50 Q32 50 32 56 Q32 50 39 50 Q46 50 46 56 Q46 50 53 50 Q60 50 60 58 Z" fill="currentColor"/>
+  <path d="M4 58 Q4 50 11 50 Q18 50 18 56 Q18 50 25 50 Q32 50 32 56 Q32 50 39 50 Q46 50 46 56 Q46 50 53 50 Q60 50 60 58 Z" fill="url(#dome)"/>
+  <path d="M18 56 V58 M32 56 V58 M46 56 V58" stroke="#000" stroke-opacity="0.3"/>
+  <path d="M4 58 H60 V75 Q60 77 58 77 H6 Q4 77 4 75 Z" fill="currentColor"/>
+  <path d="M4 58 H60 V75 Q60 77 58 77 H6 Q4 77 4 75 Z" fill="url(#light)"/>
+  <path d="M4 58 H60" stroke="#fff" stroke-opacity="0.35"/>
+  <path d="M4 58 Q4 50 11 50 Q18 50 18 56 Q18 50 25 50 Q32 50 32 56 Q32 50 39 50 Q46 50 46 56 Q46 50 53 50 Q60 50 60 58 V75 Q60 77 58 77 H6 Q4 77 4 75 Z" fill="none" stroke="#000" stroke-opacity="0.4" stroke-linejoin="round"/>
+</svg>

@@ -39,13 +39,13 @@
   --entro-font-hand: "PatrickHand";
   --entro-font-title: "Lora";
   --entro-font-body: "Inter";
-  --entro-shape-jar-label: 6 46 52 24;
-  --entro-shape-bottle-label: 6 46 52 24;
-  --entro-shape-can-label: 6 46 52 24;
-  --entro-shape-box-label: 6 46 52 24;
-  --entro-shape-carton-label: 6 46 52 24;
-  --entro-shape-bag-label: 6 46 52 24;
-  --entro-shape-tray-label: 6 46 52 24;
-  --entro-shape-egg-carton-label: 6 46 52 24;
-  --entro-shape-generic-label: 6 46 52 24;
+  --entro-shape-jar-label: 11 38 42 26;
+  --entro-shape-bottle-label: 15 46 34 22;
+  --entro-shape-can-label: 12 32 40 30;
+  --entro-shape-box-label: 11 36 36 30;
+  --entro-shape-carton-label: 11 42 32 26;
+  --entro-shape-bag-label: 14 32 36 28;
+  --entro-shape-tray-label: 12 58 40 14;
+  --entro-shape-egg-carton-label: 10 61 44 13;
+  --entro-shape-generic-label: 13 36 38 28;
 }

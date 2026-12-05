@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 80">
+  <defs>
+    <linearGradient id="round" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity="0.3"/>
+      <stop offset="0.25" stop-color="#fff" stop-opacity="0.12"/>
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M27 9 H37 V19 Q37 27 47 31 Q52 33 52 40 V72 Q52 77 47 77 H17 Q12 77 12 72 V40 Q12 33 17 31 Q27 27 27 19 Z" fill="currentColor"/>
+  <path d="M27 9 H37 V19 Q37 27 47 31 Q52 33 52 40 V72 Q52 77 47 77 H17 Q12 77 12 72 V40 Q12 33 17 31 Q27 27 27 19 Z" fill="url(#round)"/>
+  <path d="M27 9 H37 V19 Q37 27 47 31 Q52 33 52 40 V72 Q52 77 47 77 H17 Q12 77 12 72 V40 Q12 33 17 31 Q27 27 27 19 Z" fill="none" stroke="#000" stroke-opacity="0.4"/>
+  <rect x="26" y="12" width="12" height="2" fill="#000" fill-opacity="0.2"/>
+  <rect x="25" y="2" width="14" height="9" rx="1.5" fill="currentColor"/>
+  <rect x="25" y="2" width="14" height="9" rx="1.5" fill="url(#cap)" stroke="#000" stroke-opacity="0.45"/>
+  <path d="M28 4 V9 M31 4 V9 M34 4 V9 M37 4 V9" stroke="#000" stroke-opacity="0.2"/>
+  <path d="M29 12 V19 Q29 25 22 29 Q16 32 16 40 V66 Q14 66 14 60 V40 Q14 33 19 31 Q27 27 27 20 V12 Z" fill="url(#gloss)"/>
+</svg>
