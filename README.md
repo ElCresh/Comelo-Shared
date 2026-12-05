@@ -31,3 +31,10 @@ node tools/textures.mjs <source-dir>
 ```
 
 The script crops, tiles, desaturates, lowers the contrast and exports WebP files under 60 KB.
+
+## License
+
+Copyright the Entro contributors. Licensed under the [GNU Affero General Public License v3.0 only](LICENSE).
+Contributions are accepted under the [Entro CLA](CLA.md); see [CONTRIBUTING.md](CONTRIBUTING.md).
+Third-party fonts (SIL OFL 1.1) and textures (CC0) keep their own licenses, listed in
+[assets/CREDITS.md](assets/CREDITS.md).
