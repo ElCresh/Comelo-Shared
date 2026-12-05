@@ -1,0 +1,16 @@
+{
+  "name": "entro-shared",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "node tools/build.mjs --check",
+    "test": "node --test \"tools/*.test.mjs\""
+  },
+  "devDependencies": {
+    "fontkit": "^3.0.0"
+  }
+}
