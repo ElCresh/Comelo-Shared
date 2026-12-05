@@ -18,8 +18,8 @@ class EntroColors {
   static const labelBorder = Color(0xFFD9CFAE);
   static const paperLine = Color(0xFFB9D3E8);
   static const paperMargin = Color(0xFFE8A0A0);
-  static const padHeaderTop = Color(0xFFC94A3A);
-  static const padHeaderBottom = Color(0xFF9E2F22);
+  static const padHeaderTop = Color(0xFFA0362A);
+  static const padHeaderBottom = Color(0xFF7C2219);
   static const postit = Color(0xFFFFF59D);
   static const ink = Color(0xFF2B2B2B);
   static const inkMuted = Color(0xFF6A6A6A);
@@ -27,6 +27,7 @@ class EntroColors {
   static const soon = Color(0xFFA65A0B);
   static const expired = Color(0xFF8E1F15);
   static const frost = Color(0xFFDCEEFA);
+  static const frostInk = Color(0xFF2F4A5E);
 }
 
 class EntroShadows {

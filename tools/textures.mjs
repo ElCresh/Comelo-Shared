@@ -9,7 +9,7 @@
 // exported as WebP under the size budget.
 import { mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import sharp from 'sharp';
 
 const OUT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'textures');
@@ -105,4 +105,5 @@ async function main() {
   }
 }
 
-main();
+// Run only when invoked directly, so the module can be imported (e.g. by tests).
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

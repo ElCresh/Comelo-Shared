@@ -16,8 +16,12 @@ test('contrastRatio rejects alpha colors', () => {
 });
 test('text pairs meet WCAG AA', () => {
   const c = loadTokens('tokens/tokens.json').color;
+  // Every text colour / background pair the apps render (flat or as the tint of a texture).
   for (const [fg, bg] of [['ink','paper'],['ink','label'],['ink','postit'],['ink-muted','paper'],
-      ['urgent','label'],['soon','label'],['expired','label'],['cream','wood-dark-bottom']])
+      ['urgent','label'],['soon','label'],['expired','label'],
+      ['cream','wood-dark-top'],['cream','wood-dark-bottom'],
+      ['cream','pad-header-top'],['cream','pad-header-bottom'],
+      ['ink','wood-light-top'],['frost-ink','frost']])
     assert.ok(contrastRatio(c[fg], c[bg]) >= 4.5, `${fg} on ${bg}`);
 });
 test('toCss emits prefixed custom properties', () => {

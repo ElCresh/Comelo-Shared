@@ -12,8 +12,8 @@
   --entro-color-label-border: #d9cfae;
   --entro-color-paper-line: #b9d3e8;
   --entro-color-paper-margin: #e8a0a0;
-  --entro-color-pad-header-top: #c94a3a;
-  --entro-color-pad-header-bottom: #9e2f22;
+  --entro-color-pad-header-top: #a0362a;
+  --entro-color-pad-header-bottom: #7c2219;
   --entro-color-postit: #fff59d;
   --entro-color-ink: #2b2b2b;
   --entro-color-ink-muted: #6a6a6a;
@@ -21,6 +21,7 @@
   --entro-color-soon: #a65a0b;
   --entro-color-expired: #8e1f15;
   --entro-color-frost: #dceefa;
+  --entro-color-frost-ink: #2f4a5e;
   --entro-shadow-raised: 0px 2px 4px #00000066;
   --entro-shadow-shelf: 0px 4px 6px #00000073;
   --entro-shadow-field: inset 0px 2px 3px #00000059;
