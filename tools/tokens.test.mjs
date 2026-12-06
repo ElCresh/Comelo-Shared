@@ -82,3 +82,28 @@ test('toDart emits EntroEveningColors', () => {
   assert.match(dart, /class EntroEveningColors \{/);
   assert.match(dart, /static const woodVeil = Color\(0x/);
 });
+
+// Text pairs added by the web components (labels, pad, place tabs and dividers, sheet, notices),
+// checked in the day and the evening palette. Gradients are checked at their darkest stop.
+const COMPONENT_PAIRS = [
+  ['ink', 'package-box'],          // "other" place: cardboard tab and divider
+  ['ink', 'fridge-card-bottom'],   // "fridge" place: label card, darkest stop
+  ['ink', 'sheet-button-bottom'],  // plain raised button
+  ['urgent', 'paper'], ['soon', 'paper'], ['expired', 'paper'], // pad rows, sheet and field errors
+  ['ink-muted', 'label'],          // field hint and placeholder, empty due on labels
+  ['ink', 'label'], ['urgent', 'label'], // field text and notices
+];
+
+// label mixed with 45% label-border, as the fridge card gradient ends.
+const mix45 = (over, under) => composite(`${over}73`, under);
+
+for (const [name, palette] of [['day', (t) => t.color], ['evening', (t) => ({ ...t.color, ...t.evening.color })]]) {
+  test(`component text pairs meet WCAG AA (${name})`, () => {
+    const c = palette(loadTokens('tokens/tokens.json'));
+    const bg = (back) => back === 'fridge-card-bottom' ? mix45(c['label-border'], c.label) : c[back];
+    for (const [fg, back] of COMPONENT_PAIRS) {
+      const ratio = contrastRatio(c[fg], bg(back));
+      assert.ok(ratio >= 4.5, `${fg} on ${back}: ${ratio.toFixed(2)}`);
+    }
+  });
+}
