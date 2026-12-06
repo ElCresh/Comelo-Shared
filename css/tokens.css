@@ -16,12 +16,42 @@
   --entro-color-pad-header-bottom: #7c2219;
   --entro-color-postit: #fff59d;
   --entro-color-ink: #2b2b2b;
+  --entro-color-ink-on-wood: #2b2b2b;
   --entro-color-ink-muted: #6a6a6a;
   --entro-color-urgent: #c8352a;
   --entro-color-soon: #a65a0b;
   --entro-color-expired: #8e1f15;
   --entro-color-frost: #dceefa;
   --entro-color-frost-ink: #2f4a5e;
+  --entro-color-sheet-barrier: #1e11088c;
+  --entro-color-sheet-handle: #00000080;
+  --entro-color-sheet-button-top: #fffcf2;
+  --entro-color-sheet-button-bottom: #e6dbbe;
+  --entro-color-sheet-button-text-disabled: #2a190b;
+  --entro-color-sheet-button-border: #b3a57f;
+  --entro-color-pad-header-highlight: #ffffff4d;
+  --entro-color-pad-header-edge: #511710b3;
+  --entro-color-pad-button-highlight: #ffffff40;
+  --entro-color-pad-frost-edge: #9cb9cc;
+  --entro-color-pad-wood-edge: #6b4521;
+  --entro-color-package-jar: #a8642e;
+  --entro-color-package-bottle: #4f6b3c;
+  --entro-color-package-can: #51707e;
+  --entro-color-package-box: #c7a26e;
+  --entro-color-package-carton: #e4e1d6;
+  --entro-color-package-bag: #a0745c;
+  --entro-color-package-tray: #e8e2d3;
+  --entro-color-package-egg-carton: #a99a85;
+  --entro-color-package-generic: #8c7a63;
+  --entro-color-package-shadow: #0000008c;
+  --entro-color-package-gloss: #00000040;
+  --entro-color-shelf-edge-light: #ffffff80;
+  --entro-color-shelf-edge-dark: #00000099;
+  --entro-color-shelf-brass: #c9a93a;
+  --entro-color-shelf-glass-tint: #f4f1e48c;
+  --entro-color-shelf-glass-shadow: #00000026;
+  --entro-color-bar-edge-dark: #1e1108e6;
+  --entro-color-bar-edge-light: #ffffff1a;
   --entro-shadow-raised: 0px 2px 4px #00000066;
   --entro-shadow-shelf: 0px 4px 6px #00000073;
   --entro-shadow-field: inset 0px 2px 3px #00000059;
@@ -49,4 +79,23 @@
   --entro-shape-tray-label: 12 58 40 14;
   --entro-shape-egg-carton-label: 10 61 44 13;
   --entro-shape-generic-label: 13 36 38 28;
+}
+
+.dark {
+  --entro-color-paper: #e4d7b8;
+  --entro-color-ink: #241f19;
+  --entro-color-ink-on-wood: #f5e6c8;
+  --entro-color-ink-muted: #5a5246;
+  --entro-color-paper-line: #a9b9c4;
+  --entro-color-paper-margin: #c98b80;
+  --entro-color-pad-header-top: #8a2e24;
+  --entro-color-pad-header-bottom: #661c15;
+  --entro-color-label: #e8dcbd;
+  --entro-color-label-border: #b9a982;
+  --entro-color-urgent: #ad2c22;
+  --entro-color-soon: #8a4a08;
+  --entro-color-frost-ink: #2a4152;
+  --entro-evening-wood-veil: #0000006b;
+  --entro-evening-wall-veil: #000000a6;
+  --entro-evening-lamp-glow: #ffb45a73;
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadTokens, hexToDartColor, contrastRatio, toCss, toDart } from './tokens.mjs';
+import { loadTokens, hexToDartColor, contrastRatio, composite, toCss, toDart } from './tokens.mjs';
 
 test('hexToDartColor handles rgb and rgba', () => {
   assert.equal(hexToDartColor('#3e2612'), 'Color(0xFF3E2612)');
@@ -34,4 +34,51 @@ test('toDart emits lowerCamelCase constants', () => {
   assert.match(dart, /static const woodDarkTop = Color\(0xFF5B3A1C\);/);
   assert.match(dart, /static const field = EntroShadowSpec\(x: 0, y: 2, blur: 3, color: Color\(0x59000000\), inset: true\);/);
   assert.match(dart, /'egg-carton': Rect\.fromLTWH\(/);
+});
+
+const TEXT_PAIRS = [['ink','paper'],['ink','label'],['ink','postit'],['ink-muted','paper'],
+  ['urgent','label'],['soon','label'],['expired','label'],
+  ['cream','wood-dark-top'],['cream','wood-dark-bottom'],
+  ['cream','pad-header-top'],['cream','pad-header-bottom'],
+  ['ink-on-wood','wood-light-top'],['frost-ink','frost']];
+
+test('composite blends alpha over an opaque background', () => {
+  assert.equal(composite('#000000ff', '#ffffff'), '#000000');
+  assert.equal(composite('#00000000', '#ffffff'), '#ffffff');
+  assert.equal(composite('#00000080', '#ffffff'), '#7f7f7f');
+  assert.throws(() => composite('#000000', '#ffffff'));
+});
+test('ink-on-wood matches ink in the day palette', () => {
+  const c = loadTokens('tokens/tokens.json').color;
+  assert.equal(c['ink-on-wood'], c.ink);
+});
+test('evening overrides only known colours', () => {
+  const t = loadTokens('tokens/tokens.json');
+  for (const k of Object.keys(t.evening.color)) assert.ok(k in t.color, k);
+});
+test('evening text pairs meet WCAG AA', () => {
+  const t = loadTokens('tokens/tokens.json');
+  const c = { ...t.color, ...t.evening.color };
+  const veil = t.evening['wood-veil'];
+  const woodDarkTop = composite(veil, c['wood-dark-top']);
+  const woodDarkBottom = composite(veil, c['wood-dark-bottom']);
+  const woodLightTop = composite(veil, c['wood-light-top']);
+  const bg = (name) => ({ 'wood-dark-top': woodDarkTop, 'wood-dark-bottom': woodDarkBottom,
+    'wood-light-top': woodLightTop })[name] ?? c[name];
+  for (const [fg, back] of TEXT_PAIRS)
+    assert.ok(contrastRatio(c[fg], bg(back)) >= 4.5, `${fg} on ${back}`);
+});
+test('toCss emits the evening block', () => {
+  const css = toCss(loadTokens('tokens/tokens.json'));
+  assert.match(css, /\n\.dark \{\n/);
+  const block = css.slice(css.indexOf('.dark {'));
+  assert.match(block, /--entro-color-paper: #/);
+  assert.match(block, /--entro-evening-wood-veil: #/);
+  assert.match(block, /--entro-evening-wall-veil: #/);
+  assert.match(block, /--entro-evening-lamp-glow: #/);
+});
+test('toDart emits EntroEveningColors', () => {
+  const dart = toDart(loadTokens('tokens/tokens.json'));
+  assert.match(dart, /class EntroEveningColors \{/);
+  assert.match(dart, /static const woodVeil = Color\(0x/);
 });

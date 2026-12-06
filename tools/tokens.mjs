@@ -29,10 +29,27 @@ export function contrastRatio(fg, bg) {
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+// Alpha-blend a '#rrggbbaa' foreground over an opaque '#rrggbb' background.
+export function composite(fg, bg) {
+  const f = HEX.exec(fg);
+  const b = HEX.exec(bg);
+  if (!f || f[2] === undefined) throw new Error(`Foreground needs an alpha channel: ${fg}`);
+  if (!b || b[2] !== undefined) throw new Error(`Background must be opaque: ${bg}`);
+  const alpha = parseInt(f[2], 16) / 255;
+  const mix = [0, 2, 4].map((i) => {
+    const fv = parseInt(f[1].slice(i, i + 2), 16);
+    const bv = parseInt(b[1].slice(i, i + 2), 16);
+    return Math.floor(fv * alpha + bv * (1 - alpha)).toString(16).padStart(2, '0');
+  });
+  return `#${mix.join('')}`;
+}
+
 const camel = (s) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
 const cssShadow = (s) =>
   `${s.inset ? 'inset ' : ''}${s.x}px ${s.y}px ${s.blur}px ${s.color}`;
+
+const EVENING_EXTRAS = ['wood-veil', 'wall-veil', 'lamp-glow'];
 
 export function toCss(t) {
   const lines = [];
@@ -43,7 +60,10 @@ export function toCss(t) {
   for (const [n, v] of Object.entries(t.size)) add('size', n, `${v}px`);
   for (const [n, v] of Object.entries(t.font)) add('font', n, `"${v}"`);
   for (const [n, v] of Object.entries(t.shapes)) add('shape', `${n}-label`, v.label.join(' '));
-  return `/* GENERATED FILE - DO NOT EDIT. Source: tokens/tokens.json */\n:root {\n${lines.join('\n')}\n}\n`;
+  const evening = [];
+  for (const [n, v] of Object.entries(t.evening.color)) evening.push(`  --entro-color-${n}: ${v};`);
+  for (const n of EVENING_EXTRAS) evening.push(`  --entro-evening-${n}: ${t.evening[n]};`);
+  return `/* GENERATED FILE - DO NOT EDIT. Source: tokens/tokens.json */\n:root {\n${lines.join('\n')}\n}\n\n.dark {\n${evening.join('\n')}\n}\n`;
 }
 
 const dartDouble = (v) => String(v);
@@ -61,6 +81,10 @@ export function toDart(t) {
   ];
   out.push(cls('EntroColors', Object.entries(t.color)
     .map(([n, v]) => `static const ${camel(n)} = ${hexToDartColor(v)};`)));
+  out.push(cls('EntroEveningColors', [
+    ...Object.entries(t.evening.color).map(([n, v]) => `static const ${camel(n)} = ${hexToDartColor(v)};`),
+    ...EVENING_EXTRAS.map((n) => `static const ${camel(n)} = ${hexToDartColor(t.evening[n])};`),
+  ]));
   out.push(cls('EntroShadows', Object.entries(t.shadow).map(([n, s]) =>
     `static const ${camel(n)} = EntroShadowSpec(x: ${dartDouble(s.x)}, y: ${dartDouble(s.y)}, ` +
     `blur: ${dartDouble(s.blur)}, color: ${hexToDartColor(s.color)}, inset: ${s.inset});`)));
