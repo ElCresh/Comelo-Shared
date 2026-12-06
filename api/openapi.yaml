@@ -859,7 +859,8 @@ paths:
         - `place.create`, `place.delete`: a place with items that are not closed cannot be
           deleted (`place_not_empty`); deleting a deleted place is `applied` with no effect.
 
-        The complete rules are in the project's data model; executable cases are in
+        Each `data` schema (`PlaceCreateData` ... `ItemUpdateData`) describes its rule and
+        reason codes, and `OperationReason` lists every code; executable cases are in
         `api/fixtures/sync/`.
       requestBody:
         required: true

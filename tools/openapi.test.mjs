@@ -159,7 +159,8 @@ test('every component schema and every 2xx response has an example', () => {
     }
 });
 
-// Operation types and their `data` fields (docs/data-model.md, "Applicazione di un'operazione").
+// The 12 operation types and the required and optional fields of their `data`, as described
+// by the `*Data` schemas and exercised by api/fixtures/sync/.
 const OPERATION_DATA = {
   'place.create': { required: ['place_id', 'name', 'type', 'position'], optional: [] },
   'place.update': { required: ['place_id'], optional: ['name', 'type', 'position'] },
@@ -209,7 +210,7 @@ function operationVariants() {
   return variants;
 }
 
-test('operation data schemas match the data model', () => {
+test('operation data schemas have the expected fields', () => {
   const variants = operationVariants();
   assert.deepEqual(Object.keys(variants).sort(), Object.keys(OPERATION_DATA).sort());
   for (const [type, { required, optional }] of Object.entries(OPERATION_DATA)) {
@@ -226,7 +227,7 @@ test('operation data schemas match the data model', () => {
   }
 });
 
-test('operation result reasons match the data model', () => {
+test('operation result reasons are the documented codes', () => {
   const result = doc.components?.schemas?.OperationResult;
   assert.ok(result, 'OperationResult missing');
   assert.deepEqual([...result.properties.status.enum].sort(), ['applied', 'duplicate', 'reduced', 'rejected']);
@@ -248,7 +249,10 @@ test('sync request example covers every operation type', () => {
   assert.deepEqual([...types].sort(), Object.keys(OPERATION_DATA).sort());
 });
 
-// Reference implementation of the effective expiry (docs/data-model.md, "Scadenza effettiva").
+// Reference implementation of the effective expiry (cases in api/fixtures/effective-expiry.json).
+// Printed expiry: `expiry_date`, or the last day of its month when `expiry_month_only`.
+// Opened expiry: `opened_on + opened_shelf_life_days` days, when both are set.
+// Effective expiry: the earlier of the two that exist; null if neither does.
 // Dates are calendar dates; arithmetic is done in UTC so no time zone shifts the day.
 export function effectiveExpiry({ expiry_date, expiry_month_only, opened_on, opened_shelf_life_days }) {
   const parse = (d) => {

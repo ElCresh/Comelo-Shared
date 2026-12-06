@@ -6,10 +6,11 @@ const SHAPES = ['jar', 'bottle', 'can', 'box', 'carton', 'bag', 'tray', 'egg-car
 const map = JSON.parse(readFileSync('data/packaging-shapes.json', 'utf8'));
 const barcodes = JSON.parse(readFileSync('api/fixtures/barcodes.json', 'utf8'));
 
-// Reference implementation of the barcode rule (docs/data-sources.md).
+// Reference implementation of the barcode rule (cases in api/fixtures/barcodes.json).
 // Digits only, 8, 12 or 13 characters; 12 and 13 digit codes are padded to 13 digits,
 // 8 digit codes are padded to 13 digits as well. Restricted codes are in-store or
-// restricted-circulation prefixes and must never be looked up on Open Food Facts.
+// restricted-circulation prefixes and must never be looked up on Open Food Facts:
+// a normalized EAN-13 starting with 02, 04 or 20-29, or an EAN-8 starting with 0 or 2.
 export function classifyBarcode(code) {
   if (!/^\d+$/.test(code) || ![8, 12, 13].includes(code.length)) {
     return { normalized: null, restricted: false };
