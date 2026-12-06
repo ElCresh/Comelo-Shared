@@ -1851,8 +1851,8 @@ components:
       type: object
       description: |
         State of a household. `GET /households/{householdId}/snapshot` returns places that are
-        not deleted and only items that are not closed. The same shape, with closed items
-        included, describes the state in the sync fixtures (`api/fixtures/sync/`).
+        not deleted and only items that are not closed. The sync fixtures (`api/fixtures/sync/`)
+        use the same entity schemas in a wider state described by `fixture.schema.json`.
       required: [cursor, places, products, items, product_aliases]
       additionalProperties: false
       properties:

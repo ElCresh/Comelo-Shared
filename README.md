@@ -23,6 +23,39 @@ pub dependency from git.
 - `tools/off-sample.mjs <out.json>`: downloads a small sample from Open Food Facts and writes
   frequency statistics used to maintain the shape map (one request every 6 seconds).
 
+## Sync fixtures
+
+`api/fixtures/sync/` describes how the server applies the operations of
+`POST /households/{householdId}/sync`. Each `NN-<name>.json` file is one scenario, valid against
+`api/fixtures/sync/fixture.schema.json` (JSON Schema 2020-12, which refers to the entity schemas
+of `api/openapi.yaml` with relative refs):
+
+- `description`: the scenario in one sentence.
+- `initial`: the household state before the first request.
+- `requests`: applied in order. Each has `device` (a label), `received_at` (the server time of
+  the request, which becomes `created_at` of the items it creates), `operations` and
+  `expected_results` (one `OperationResult` per operation, in the same order).
+- `expected`: the household state after the last request.
+
+The state is `{ places, deleted_places, products, items, product_aliases,
+applied_operation_ids, other_household_ids }`:
+
+- `places` are the places that are not deleted, `deleted_places` the deleted ones;
+- `items` include closed items (`closed: true`);
+- `applied_operation_ids` are the operations recorded for the household (applied, reduced or
+  rejected; a duplicate is not recorded again);
+- `other_household_ids` are entity and operation ids already used by another household: ids are
+  global, so creating one of them, or sending an operation with one of them, is `id_conflict`.
+
+Arrays are compared regardless of order. Cursors and sequence numbers are not part of the
+fixtures. A product with a null `shape` and a `resolved_shape` other than `generic` is read as
+having that shape from Open Food Facts.
+
+Entro-Web (PHP) must pass every fixture: load `initial`, send each request and compare the
+results and the final state. Entro-App (Dart) must pass them as well, with the same rules it
+applies to its local copy. `tools/sync-reference.mjs` is a reference implementation used only by
+`tools/sync-fixtures.test.mjs` to keep the fixtures consistent; it is not a library to depend on.
+
 ## Regenerating the style values
 
 ```bash
