@@ -35,14 +35,29 @@ function jsonContent(container) {
   return deref(container)?.content?.['application/json'];
 }
 
-// Collect every { where, schema, value } example in the document.
+// Collect every { where, schema, value } example in the document: schema, parameter and
+// media examples, including the ones that point to components.examples.
 function examples() {
   const found = [];
+  const usedNamed = new Set();
+  const named = (ex) => {
+    if (typeof ex?.$ref === 'string') usedNamed.add(ex.$ref);
+    return deref(ex).value;
+  };
   const addMedia = (where, media) => {
     if (!media?.schema) return;
     if ('example' in media) found.push({ where, schema: media.schema, value: media.example });
     for (const [name, ex] of Object.entries(media.examples ?? {}))
-      found.push({ where: `${where}#${name}`, schema: media.schema, value: deref(ex).value });
+      found.push({ where: `${where}#${name}`, schema: media.schema, value: named(ex) });
+  };
+  const addParameters = (where, parameters) => {
+    for (const p of (parameters ?? []).map(deref)) {
+      if (!p?.schema) continue;
+      const label = `${where} parameter ${p.name}`;
+      if ('example' in p) found.push({ where: label, schema: p.schema, value: p.example });
+      for (const [name, ex] of Object.entries(p.examples ?? {}))
+        found.push({ where: `${label}#${name}`, schema: p.schema, value: named(ex) });
+    }
   };
   for (const [name, schema] of Object.entries(doc.components?.schemas ?? {})) {
     const ref = { $ref: `#/components/schemas/${name}` };
@@ -52,11 +67,17 @@ function examples() {
   }
   for (const [name, res] of Object.entries(doc.components?.responses ?? {}))
     addMedia(`response ${name}`, res.content?.['application/json']);
+  addParameters('components', Object.values(doc.components?.parameters ?? {}));
+  for (const [path, item] of Object.entries(doc.paths ?? {})) addParameters(path, item.parameters);
   for (const { path, method, op } of operations()) {
+    addParameters(`${method} ${path}`, op.parameters);
     addMedia(`${method} ${path} request`, jsonContent(op.requestBody));
     for (const [code, res] of Object.entries(op.responses ?? {}))
       addMedia(`${method} ${path} ${code}`, jsonContent(res));
   }
+  // A named example that nothing references would never be validated.
+  for (const name of Object.keys(doc.components?.examples ?? {}))
+    assert.ok(usedNamed.has(`#/components/examples/${name}`), `components.examples.${name} is unused`);
   return found;
 }
 
@@ -117,5 +138,165 @@ test('security: bearerAuth everywhere except the public operations', () => {
     const security = op.security ?? doc.security ?? [];
     if (open.has(label)) assert.equal(security.length, 0, `${label} must be public`);
     else assert.ok(security.some((s) => 'bearerAuth' in s), `${label} needs bearerAuth`);
+  }
+});
+
+test('every component schema and every 2xx response has an example', () => {
+  for (const [name, schema] of Object.entries(doc.components?.schemas ?? {}))
+    assert.ok(
+      'example' in schema || (schema.examples ?? []).length > 0,
+      `schema ${name} has no example`,
+    );
+  for (const { path, method, op } of operations())
+    for (const [code, res] of Object.entries(op.responses ?? {})) {
+      if (!/^2\d\d$/.test(code)) continue;
+      const media = jsonContent(res);
+      if (!media) continue;
+      assert.ok(
+        'example' in media || Object.keys(media.examples ?? {}).length > 0,
+        `${method.toUpperCase()} ${path} ${code} has no example`,
+      );
+    }
+});
+
+// Operation types and their `data` fields (docs/data-model.md, "Applicazione di un'operazione").
+const OPERATION_DATA = {
+  'place.create': { required: ['place_id', 'name', 'type', 'position'], optional: [] },
+  'place.update': { required: ['place_id'], optional: ['name', 'type', 'position'] },
+  'place.delete': { required: ['place_id'], optional: [] },
+  'product.create': {
+    required: ['product_id'],
+    optional: ['barcode', 'name', 'brand', 'package_description', 'shape', 'typical_shelf_life_days', 'opened_shelf_life_days'],
+  },
+  'product.update': {
+    required: ['product_id'],
+    optional: ['barcode', 'name', 'brand', 'package_description', 'shape', 'typical_shelf_life_days', 'opened_shelf_life_days'],
+  },
+  'item.add': {
+    required: ['item_id', 'product_id', 'place_id', 'count'],
+    optional: ['expiry_date', 'expiry_month_only'],
+  },
+  'item.consume': { required: ['item_id', 'count'], optional: [] },
+  'item.discard': { required: ['item_id', 'count'], optional: [] },
+  'item.remove': { required: ['item_id', 'count'], optional: [] },
+  'item.open': { required: ['item_id', 'new_item_id', 'opened_on'], optional: ['opened_shelf_life_days'] },
+  'item.move': { required: ['item_id', 'count', 'place_id', 'target_item_id'], optional: [] },
+  'item.update': {
+    required: ['item_id'],
+    optional: ['expiry_date', 'expiry_month_only', 'opened_on', 'opened_shelf_life_days'],
+  },
+};
+
+const REASONS = [
+  'insufficient_count', 'merged', 'place_restored', 'unknown_item', 'unknown_product',
+  'unknown_place', 'item_closed', 'item_opened', 'already_opened', 'not_opened',
+  'opened_on_required', 'same_place', 'target_mismatch', 'place_deleted', 'place_not_empty',
+  'id_conflict', 'invalid_barcode', 'barcode_in_use', 'invalid_data',
+];
+
+function operationVariants() {
+  const operation = doc.components?.schemas?.Operation;
+  assert.ok(operation?.oneOf, 'Operation must be a oneOf');
+  assert.equal(operation.discriminator?.propertyName, 'type');
+  const variants = {};
+  for (const ref of operation.oneOf) {
+    const variant = deref(ref);
+    const type = variant.properties?.type?.const;
+    assert.ok(type, `${ref.$ref} lacks a const type`);
+    assert.equal(operation.discriminator.mapping?.[type], ref.$ref, `mapping for ${type}`);
+    variants[type] = variant;
+  }
+  return variants;
+}
+
+test('operation data schemas match the data model', () => {
+  const variants = operationVariants();
+  assert.deepEqual(Object.keys(variants).sort(), Object.keys(OPERATION_DATA).sort());
+  for (const [type, { required, optional }] of Object.entries(OPERATION_DATA)) {
+    const variant = variants[type];
+    assert.deepEqual([...variant.required].sort(), ['data', 'id', 'occurred_at', 'type'], type);
+    const data = deref(variant.properties.data);
+    assert.deepEqual([...(data.required ?? [])].sort(), [...required].sort(), `${type} required`);
+    assert.deepEqual(
+      Object.keys(data.properties ?? {}).sort(),
+      [...required, ...optional].sort(),
+      `${type} properties`,
+    );
+    assert.equal(data.additionalProperties, false, `${type} additionalProperties`);
+  }
+});
+
+test('operation result reasons match the data model', () => {
+  const result = doc.components?.schemas?.OperationResult;
+  assert.ok(result, 'OperationResult missing');
+  assert.deepEqual([...result.properties.status.enum].sort(), ['applied', 'duplicate', 'reduced', 'rejected']);
+  assert.deepEqual([...deref(result.properties.reason).enum].sort(), [...REASONS].sort());
+  assert.deepEqual([...result.required].sort(), ['operation_id', 'status']);
+});
+
+test('sync request example covers every operation type', () => {
+  const op = doc.paths?.['/households/{householdId}/sync']?.post;
+  assert.ok(op, 'POST /households/{householdId}/sync missing');
+  const media = jsonContent(op.requestBody);
+  assert.equal(deref(media.schema), doc.components.schemas.SyncRequest);
+  const values = [
+    ...('example' in media ? [media.example] : []),
+    ...Object.values(media.examples ?? {}).map((e) => deref(e).value),
+  ];
+  assert.ok(values.length > 0, 'no SyncRequest example');
+  const types = new Set(values.flatMap((v) => v.operations.map((o) => o.type)));
+  assert.deepEqual([...types].sort(), Object.keys(OPERATION_DATA).sort());
+});
+
+// Reference implementation of the effective expiry (docs/data-model.md, "Scadenza effettiva").
+// Dates are calendar dates; arithmetic is done in UTC so no time zone shifts the day.
+export function effectiveExpiry({ expiry_date, expiry_month_only, opened_on, opened_shelf_life_days }) {
+  const parse = (d) => {
+    const [y, m, day] = d.split('-').map(Number);
+    return Date.UTC(y, m - 1, day);
+  };
+  const format = (t) => new Date(t).toISOString().slice(0, 10);
+  let printed = null;
+  if (expiry_date != null) {
+    const t = parse(expiry_date);
+    if (expiry_month_only) {
+      const d = new Date(t);
+      printed = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0);
+    } else printed = t;
+  }
+  const opened =
+    opened_on != null && opened_shelf_life_days != null
+      ? parse(opened_on) + opened_shelf_life_days * 86_400_000
+      : null;
+  const candidates = [printed, opened].filter((t) => t !== null);
+  return candidates.length ? format(Math.min(...candidates)) : null;
+}
+
+test('effective expiry fixtures', () => {
+  const cases = JSON.parse(
+    readFileSync(fileURLToPath(new URL('../api/fixtures/effective-expiry.json', import.meta.url)), 'utf8'),
+  );
+  const required = [
+    [{ expiry_date: '2026-12-15', expiry_month_only: false, opened_on: null, opened_shelf_life_days: null }, '2026-12-15'],
+    [{ expiry_date: '2027-02-01', expiry_month_only: true, opened_on: null, opened_shelf_life_days: null }, '2027-02-28'],
+    [{ expiry_date: '2028-02-01', expiry_month_only: true, opened_on: null, opened_shelf_life_days: null }, '2028-02-29'],
+    [{ expiry_date: '2026-12-20', expiry_month_only: false, opened_on: '2026-12-06', opened_shelf_life_days: 3 }, '2026-12-09'],
+    [{ expiry_date: '2026-12-07', expiry_month_only: false, opened_on: '2026-12-06', opened_shelf_life_days: 3 }, '2026-12-07'],
+    [{ expiry_date: null, expiry_month_only: false, opened_on: '2026-12-06', opened_shelf_life_days: 2 }, '2026-12-08'],
+    [{ expiry_date: null, expiry_month_only: false, opened_on: null, opened_shelf_life_days: null }, null],
+  ];
+  const key = (c) =>
+    JSON.stringify([c.expiry_date, c.expiry_month_only, c.opened_on, c.opened_shelf_life_days]);
+  for (const [input, expected] of required) {
+    const found = cases.find((c) => key(c) === key(input));
+    assert.ok(found, `missing case ${key(input)}`);
+    assert.equal(found.expected, expected, key(input));
+  }
+  for (const c of cases) {
+    assert.deepEqual(
+      Object.keys(c).sort(),
+      ['expected', 'expiry_date', 'expiry_month_only', 'opened_on', 'opened_shelf_life_days'],
+    );
+    assert.equal(effectiveExpiry(c), c.expected, key(c));
   }
 });

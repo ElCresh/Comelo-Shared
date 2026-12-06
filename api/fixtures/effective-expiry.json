@@ -1,0 +1,93 @@
+[
+  {
+    "expiry_date": "2026-12-15",
+    "expiry_month_only": false,
+    "opened_on": null,
+    "opened_shelf_life_days": null,
+    "expected": "2026-12-15"
+  },
+  {
+    "expiry_date": "2027-02-01",
+    "expiry_month_only": true,
+    "opened_on": null,
+    "opened_shelf_life_days": null,
+    "expected": "2027-02-28"
+  },
+  {
+    "expiry_date": "2028-02-01",
+    "expiry_month_only": true,
+    "opened_on": null,
+    "opened_shelf_life_days": null,
+    "expected": "2028-02-29"
+  },
+  {
+    "expiry_date": "2026-12-01",
+    "expiry_month_only": true,
+    "opened_on": null,
+    "opened_shelf_life_days": null,
+    "expected": "2026-12-31"
+  },
+  {
+    "expiry_date": "2027-04-01",
+    "expiry_month_only": true,
+    "opened_on": null,
+    "opened_shelf_life_days": null,
+    "expected": "2027-04-30"
+  },
+  {
+    "expiry_date": "2026-12-20",
+    "expiry_month_only": false,
+    "opened_on": "2026-12-06",
+    "opened_shelf_life_days": 3,
+    "expected": "2026-12-09"
+  },
+  {
+    "expiry_date": "2026-12-07",
+    "expiry_month_only": false,
+    "opened_on": "2026-12-06",
+    "opened_shelf_life_days": 3,
+    "expected": "2026-12-07"
+  },
+  {
+    "expiry_date": "2027-02-01",
+    "expiry_month_only": true,
+    "opened_on": "2027-02-20",
+    "opened_shelf_life_days": 30,
+    "expected": "2027-02-28"
+  },
+  {
+    "expiry_date": "2026-12-20",
+    "expiry_month_only": false,
+    "opened_on": "2026-12-06",
+    "opened_shelf_life_days": null,
+    "expected": "2026-12-20"
+  },
+  {
+    "expiry_date": null,
+    "expiry_month_only": false,
+    "opened_on": "2026-12-06",
+    "opened_shelf_life_days": 2,
+    "expected": "2026-12-08"
+  },
+  {
+    "expiry_date": null,
+    "expiry_month_only": false,
+    "opened_on": "2026-12-30",
+    "opened_shelf_life_days": 5,
+    "expected": "2027-01-04"
+  },
+  {
+    "expiry_date": null,
+    "expiry_month_only": false,
+    "opened_on": "2026-12-06",
+    "opened_shelf_life_days": null,
+    "expected": null
+  },
+  {
+    "expiry_date": null,
+    "expiry_month_only": false,
+    "opened_on": null,
+    "opened_shelf_life_days": null,
+    "expected": null
+  }
+]
