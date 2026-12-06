@@ -305,6 +305,7 @@ paths:
                 notifications_enabled: true
                 notification_time: '08:00'
                 notification_scope: due_soon
+                appearance: system
         '401':
           $ref: '#/components/responses/Unauthenticated'
     put:
@@ -325,6 +326,7 @@ paths:
               notifications_enabled: true
               notification_time: '07:30'
               notification_scope: threshold
+              appearance: system
       responses:
         '200':
           description: The stored settings.
@@ -339,6 +341,7 @@ paths:
                 notifications_enabled: true
                 notification_time: '07:30'
                 notification_scope: threshold
+                appearance: system
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '422':
@@ -552,9 +555,9 @@ paths:
       description: |
         The owner can remove any other member; any member can remove themselves (leave).
         Removing someone else as a non-owner is 403. When the owner leaves, the owner role
-        passes to the member with the oldest `joined_at` (ties: lowest `user_id`); if the
-        owner was the last member, the household is deleted. After leaving, the person
-        receives 404 on that household.
+        passes to the member with the oldest `joined_at` (ties: lowest `user_id`). The last
+        member cannot leave (409 `last_member`): they delete the household instead. After
+        leaving, the person receives 404 on that household.
       responses:
         '204':
           description: Member removed.
@@ -564,6 +567,15 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+        '409':
+          description: The person is the last member of the household (`last_member`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error: last_member
+                message: "You are the last member of this household: delete it instead of leaving."
   /households/{householdId}/owner:
     parameters:
       - $ref: '#/components/parameters/householdId'
@@ -1530,6 +1542,7 @@ components:
         - notifications_enabled
         - notification_time
         - notification_scope
+        - appearance
       additionalProperties: false
       properties:
         locale:
@@ -1563,6 +1576,12 @@ components:
           description: |
             `due_soon` notifies about expired items and items expiring today or tomorrow;
             `threshold` notifies about items up to `showcase_threshold_days`.
+        appearance:
+          type: string
+          enum: [system, light, dark]
+          default: system
+          description: |
+            `system` follows the device's light or dark mode; `light` is the day look, `dark` the evening look.
       examples:
         - locale: en
           timezone: UTC
@@ -1570,6 +1589,7 @@ components:
           notifications_enabled: true
           notification_time: '08:00'
           notification_scope: due_soon
+          appearance: system
     HouseholdSummary:
       type: object
       description: A household from the point of view of the signed-in person.
