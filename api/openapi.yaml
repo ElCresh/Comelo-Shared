@@ -68,7 +68,8 @@ paths:
       summary: Create an account
       description: |
         Always creates the person's own household ("My home", named in the person's language)
-        with the places fridge, freezer and pantry, and returns a token for the device.
+        with the places fridge, freezer and pantry, and returns a token for the device. The language
+        is taken from `Accept-Language` (`it` or `en`, default `en`).
         If `invitation_token` is valid, the person also joins the invited household and the
         invitation is consumed. An invalid or expired token while registration is open fails
         with 422 and `errors.invitation_token`. When registration is closed, a missing,
@@ -1677,7 +1678,7 @@ components:
         url:
           type: string
           format: uri
-          description: Link to share, which opens the app or the web page for this invitation.
+          description: Link to share, which opens the app or the web page `/invite/{token}` for this invitation.
         token:
           type: string
         expires_at:

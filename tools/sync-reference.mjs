@@ -87,11 +87,16 @@ const rejected = (reason) => ({ status: 'rejected', reason });
  * @returns {{ state: object, results: object[] }}
  */
 export function applyBatch(state, operations, { now } = {}) {
+  if (!now) throw new Error('applyBatch requires now');
   const s = structuredClone(state);
-  // The off shape is not part of Product. A product without a user shape whose resolved
-  // shape is not generic is read as having that off shape.
+  // The off shape is not part of Product. A fixture product can state it with the fixture-only
+  // field off_shape (kept in the state); without it, a product without a user shape whose
+  // resolved shape is not generic is read as having that off shape.
   const offShapes = new Map(
-    s.products.map((p) => [p.id, p.shape == null && p.resolved_shape !== 'generic' ? p.resolved_shape : null]),
+    s.products.map((p) => [
+      p.id,
+      'off_shape' in p ? p.off_shape : p.shape == null && p.resolved_shape !== 'generic' ? p.resolved_shape : null,
+    ]),
   );
   const other = new Set(s.other_household_ids);
   const recorded = new Set(s.applied_operation_ids);
@@ -103,6 +108,7 @@ export function applyBatch(state, operations, { now } = {}) {
   const findAlias = (id) => s.product_aliases.find((a) => a.old_product_id === id);
   const refreshShape = (p) => {
     p.resolved_shape = resolvedShape(p.shape, offShapes.get(p.id) ?? null);
+    if ('off_shape' in p) p.off_shape = offShapes.get(p.id) ?? null;
   };
   const restorePlace = (id) => {
     const place = findDeletedPlace(id);

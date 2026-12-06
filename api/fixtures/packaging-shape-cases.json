@@ -1,0 +1,10 @@
+[
+  { "shape": "tray", "packaging_shapes": ["en:bottle"], "categories_tags": [], "expected": "tray" },
+  { "shape": null, "packaging_shapes": ["en:unknown", "en:bottle"], "categories_tags": [], "expected": "bottle" },
+  { "shape": null, "packaging_shapes": [], "categories_tags": ["en:dairies", "en:yogurts"], "expected": "jar" },
+  { "shape": null, "packaging_shapes": [], "categories_tags": ["en:nothing"], "expected": "generic" },
+  { "shape": null, "packaging_shapes": ["en:bottle-cap", "en:film", "en:jar"], "categories_tags": [], "expected": "jar" },
+  { "shape": null, "packaging_shapes": ["en:bottle-cap", "en:film"], "categories_tags": [], "expected": "generic" },
+  { "shape": null, "packaging_shapes": ["en:can"], "categories_tags": ["en:yogurts"], "expected": "can" },
+  { "shape": null, "packaging_shapes": [], "categories_tags": [], "expected": "generic" }
+]

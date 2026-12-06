@@ -42,7 +42,71 @@
         },
         "products": {
           "type": "array",
-          "items": { "$ref": "../../openapi.yaml#/components/schemas/Product" }
+          "description": "Products. A product may carry the fixture-only field off_shape (the shape derived from Open Food Facts, which is not part of Product); when absent it is derived from resolved_shape.",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "../../openapi.yaml#/components/schemas/Product"
+              },
+              {
+                "type": "object",
+                "description": "A Product with the fixture-only field off_shape.",
+                "required": [
+                  "id",
+                  "barcode",
+                  "name",
+                  "brand",
+                  "package_description",
+                  "shape",
+                  "resolved_shape",
+                  "typical_shelf_life_days",
+                  "opened_shelf_life_days",
+                  "off_shape"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "$ref": "../../openapi.yaml#/components/schemas/Product/properties/id"
+                  },
+                  "barcode": {
+                    "$ref": "../../openapi.yaml#/components/schemas/Product/properties/barcode"
+                  },
+                  "name": {
+                    "$ref": "../../openapi.yaml#/components/schemas/Product/properties/name"
+                  },
+                  "brand": {
+                    "$ref": "../../openapi.yaml#/components/schemas/Product/properties/brand"
+                  },
+                  "package_description": {
+                    "$ref": "../../openapi.yaml#/components/schemas/Product/properties/package_description"
+                  },
+                  "shape": {
+                    "$ref": "../../openapi.yaml#/components/schemas/Product/properties/shape"
+                  },
+                  "resolved_shape": {
+                    "$ref": "../../openapi.yaml#/components/schemas/Product/properties/resolved_shape"
+                  },
+                  "typical_shelf_life_days": {
+                    "$ref": "../../openapi.yaml#/components/schemas/Product/properties/typical_shelf_life_days"
+                  },
+                  "opened_shelf_life_days": {
+                    "$ref": "../../openapi.yaml#/components/schemas/Product/properties/opened_shelf_life_days"
+                  },
+                  "off_shape": {
+                    "description": "Shape derived from Open Food Facts data; null if none maps. Fixture-only.",
+                    "anyOf": [
+                      {
+                        "$ref": "../../openapi.yaml#/components/schemas/Shape"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
         },
         "items": {
           "type": "array",

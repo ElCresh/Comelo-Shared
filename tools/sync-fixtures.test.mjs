@@ -31,6 +31,9 @@ const FIXTURES = [
   '17-grouped-row-reduced',
   '18-grouped-row-open-closed-target',
   '19-invalid-operation-does-not-block',
+  '20-move-target-mismatch',
+  '21-move-reduced',
+  '22-move-into-deleted-place',
 ];
 
 // The fixture schema refers to the contract with relative refs ("../../openapi.yaml#/...").
@@ -335,4 +338,30 @@ test('reference: item.move spills over to identical items', () => {
   assert.deepEqual(counts(state), {
     20: [0, true], 21: [0, true], 22: [0, true], 23: [1, false], 24: [5, false], 25: [8, false],
   });
+});
+
+test('applyBatch requires now', () => {
+  assert.throws(() => applyBatch(baseState(), []), /now/);
+});
+
+test('reference: off_shape in the state decides the resolved shape and is kept', () => {
+  const state = baseState();
+  state.products[0].off_shape = 'jar';
+  state.products[0].resolved_shape = 'jar';
+  const { state: out } = applyBatch(
+    state,
+    [op(100, 'product.update', { product_id: ID(10), shape: 'bag' }), op(101, 'product.update', { product_id: ID(10), shape: null })],
+    { now: NOW },
+  );
+  assert.equal(out.products[0].resolved_shape, 'jar');
+  assert.equal(out.products[0].off_shape, 'jar');
+});
+
+test('fixture schema accepts the fixture-only off_shape on products', () => {
+  const { validate } = fixtureValidator();
+  const fixture = loadFixture('09-move-part');
+  for (const st of [fixture.initial, fixture.expected]) st.products[0].off_shape = 'jar';
+  assert.ok(validate(fixture));
+  fixture.initial.products[0].off_shape = 'nope';
+  assert.ok(!validate(fixture));
 });

@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 
 const SHAPES = ['jar', 'bottle', 'can', 'box', 'carton', 'bag', 'tray', 'egg-carton', 'generic'];
 const map = JSON.parse(readFileSync('data/packaging-shapes.json', 'utf8'));
+const shapeCases = JSON.parse(readFileSync('api/fixtures/packaging-shape-cases.json', 'utf8'));
 const barcodes = JSON.parse(readFileSync('api/fixtures/barcodes.json', 'utf8'));
 
 // Reference implementation of the barcode rule (cases in api/fixtures/barcodes.json).
@@ -82,4 +83,16 @@ test('shape resolution order', () => {
   assert.equal(resolveShape({ packagingShapes: ['en:unknown', 'en:bottle'] }), 'bottle');
   assert.equal(resolveShape({ categoriesTags: ['en:dairies', 'en:yogurts'] }), 'jar');
   assert.equal(resolveShape({ categoriesTags: ['en:nothing'] }), 'generic');
+});
+
+test('shape cases fixture', () => {
+  assert.ok(shapeCases.length >= 6);
+  for (const c of shapeCases) {
+    assert.ok(SHAPES.includes(c.expected), c.expected);
+    assert.equal(
+      resolveShape({ userShape: c.shape, packagingShapes: c.packaging_shapes, categoriesTags: c.categories_tags }),
+      c.expected,
+      JSON.stringify(c),
+    );
+  }
 });
