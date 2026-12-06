@@ -12,7 +12,11 @@
     "test": "node --test \"tools/*.test.mjs\""
   },
   "devDependencies": {
+    "@redocly/openapi-core": "^2.87.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
     "fontkit": "^3.0.0",
-    "sharp": "^0.35.6"
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
   }
 }
