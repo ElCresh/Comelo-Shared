@@ -63,11 +63,12 @@ paths:
       tags: [Auth]
       summary: Create an account
       description: |
-        Creates an account and a first household ("My home", named in the person's language)
+        Always creates the person's own household ("My home", named in the person's language)
         with the places fridge, freezer and pantry, and returns a token for the device.
-        When registration is closed the call fails with 403 `registration_closed`, unless
-        `invitation_token` is a valid invitation; in that case the person joins the invited
-        household instead of getting a new one, and the invitation is consumed.
+        If `invitation_token` is valid, the person also joins the invited household and the
+        invitation is consumed. An invalid or expired token while registration is open fails
+        with 422 and `errors.invitation_token`. When registration is closed, a missing,
+        invalid or expired token fails with 403 `registration_closed`.
       security: []
       requestBody:
         required: true
@@ -103,7 +104,20 @@ paths:
                 error: registration_closed
                 message: Registration is closed on this server.
         '422':
-          $ref: '#/components/responses/ValidationFailed'
+          description: |
+            Invalid fields (Laravel validation format), including an invalid or expired
+            `invitation_token` while registration is open.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              examples:
+                invalidInvitation:
+                  summary: Invalid or expired invitation token
+                  value:
+                    message: The invitation token is invalid or has expired.
+                    errors:
+                      invitation_token: [The invitation token is invalid or has expired.]
   /auth/token:
     post:
       operationId: createToken
