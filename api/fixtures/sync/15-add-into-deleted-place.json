@@ -1,0 +1,219 @@
+{
+  "description": "Additions are never lost to a deleted place. Device A adds a new item into a deleted place: the place is restored and the result is applied with place_restored. Device B then adds to a closed item whose place was deleted after it closed: the item is reopened and its place restored too.",
+  "initial": {
+    "places": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Fridge",
+        "type": "fridge",
+        "position": 0
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "name": "Freezer",
+        "type": "freezer",
+        "position": 1
+      }
+    ],
+    "deleted_places": [
+      {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "name": "Pantry",
+        "type": "pantry",
+        "position": 2
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "name": "Cellar",
+        "type": "other",
+        "position": 3
+      }
+    ],
+    "products": [
+      {
+        "id": "20000000-0000-4000-8000-000000000001",
+        "barcode": "4006381333931",
+        "name": "Greek yogurt",
+        "brand": null,
+        "package_description": "4 x 125 g",
+        "shape": null,
+        "resolved_shape": "jar",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null
+      },
+      {
+        "id": "20000000-0000-4000-8000-000000000002",
+        "barcode": null,
+        "name": "Frozen peas",
+        "brand": null,
+        "package_description": "450 g",
+        "shape": "bag",
+        "resolved_shape": "bag",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null
+      }
+    ],
+    "items": [
+      {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "product_id": "20000000-0000-4000-8000-000000000002",
+        "place_id": "10000000-0000-4000-8000-000000000004",
+        "count": 0,
+        "expiry_date": "2027-03-01",
+        "expiry_month_only": true,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": true,
+        "created_at": "2026-12-01T10:00:00Z"
+      }
+    ],
+    "product_aliases": [],
+    "applied_operation_ids": [],
+    "other_household_ids": [
+      "50000000-0000-4000-8000-000000000001",
+      "50000000-0000-4000-8000-000000000002"
+    ]
+  },
+  "requests": [
+    {
+      "device": "A",
+      "received_at": "2026-12-06T09:00:00Z",
+      "operations": [
+        {
+          "id": "40000000-0000-4000-8000-000000000001",
+          "type": "item.add",
+          "occurred_at": "2026-12-06T08:55:00Z",
+          "data": {
+            "item_id": "30000000-0000-4000-8000-000000000002",
+            "product_id": "20000000-0000-4000-8000-000000000001",
+            "place_id": "10000000-0000-4000-8000-000000000003",
+            "count": 2,
+            "expiry_date": "2026-12-20",
+            "expiry_month_only": false
+          }
+        }
+      ],
+      "expected_results": [
+        {
+          "operation_id": "40000000-0000-4000-8000-000000000001",
+          "status": "applied",
+          "reason": "place_restored"
+        }
+      ]
+    },
+    {
+      "device": "B",
+      "received_at": "2026-12-06T09:05:00Z",
+      "operations": [
+        {
+          "id": "40000000-0000-4000-8000-000000000002",
+          "type": "item.add",
+          "occurred_at": "2026-12-06T08:55:00Z",
+          "data": {
+            "item_id": "30000000-0000-4000-8000-000000000001",
+            "product_id": "20000000-0000-4000-8000-000000000002",
+            "place_id": "10000000-0000-4000-8000-000000000004",
+            "count": 3,
+            "expiry_date": "2027-03-01",
+            "expiry_month_only": true
+          }
+        }
+      ],
+      "expected_results": [
+        {
+          "operation_id": "40000000-0000-4000-8000-000000000002",
+          "status": "applied",
+          "reason": "place_restored"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "places": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Fridge",
+        "type": "fridge",
+        "position": 0
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "name": "Freezer",
+        "type": "freezer",
+        "position": 1
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "name": "Pantry",
+        "type": "pantry",
+        "position": 2
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000004",
+        "name": "Cellar",
+        "type": "other",
+        "position": 3
+      }
+    ],
+    "deleted_places": [],
+    "products": [
+      {
+        "id": "20000000-0000-4000-8000-000000000001",
+        "barcode": "4006381333931",
+        "name": "Greek yogurt",
+        "brand": null,
+        "package_description": "4 x 125 g",
+        "shape": null,
+        "resolved_shape": "jar",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null
+      },
+      {
+        "id": "20000000-0000-4000-8000-000000000002",
+        "barcode": null,
+        "name": "Frozen peas",
+        "brand": null,
+        "package_description": "450 g",
+        "shape": "bag",
+        "resolved_shape": "bag",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null
+      }
+    ],
+    "items": [
+      {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "product_id": "20000000-0000-4000-8000-000000000002",
+        "place_id": "10000000-0000-4000-8000-000000000004",
+        "count": 3,
+        "expiry_date": "2027-03-01",
+        "expiry_month_only": true,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-01T10:00:00Z"
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000002",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000003",
+        "count": 2,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-06T09:00:00Z"
+      }
+    ],
+    "product_aliases": [],
+    "applied_operation_ids": [
+      "40000000-0000-4000-8000-000000000001",
+      "40000000-0000-4000-8000-000000000002"
+    ],
+    "other_household_ids": [
+      "50000000-0000-4000-8000-000000000001",
+      "50000000-0000-4000-8000-000000000002"
+    ]
+  }
+}

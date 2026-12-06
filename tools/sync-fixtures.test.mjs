@@ -26,6 +26,7 @@ const FIXTURES = [
   '12-duplicate-barcode-merge',
   '13-delete-non-empty-place',
   '14-consume-closed-item',
+  '15-add-into-deleted-place',
 ];
 
 // The fixture schema refers to the contract with relative refs ("../../openapi.yaml#/...").
