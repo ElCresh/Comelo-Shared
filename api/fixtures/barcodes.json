@@ -1,0 +1,92 @@
+[
+  {
+    "code": "8076809513753",
+    "normalized": "8076809513753",
+    "restricted": false
+  },
+  {
+    "code": "2012345678906",
+    "normalized": "2012345678906",
+    "restricted": true
+  },
+  {
+    "code": "212345678908",
+    "normalized": "0212345678908",
+    "restricted": true
+  },
+  {
+    "code": "20123450",
+    "normalized": "0000020123450",
+    "restricted": true
+  },
+  {
+    "code": "12345",
+    "normalized": null,
+    "restricted": false
+  },
+  {
+    "code": "80768095137a3",
+    "normalized": null,
+    "restricted": false
+  },
+  {
+    "code": "",
+    "normalized": null,
+    "restricted": false
+  },
+  {
+    "code": "0012345678905",
+    "normalized": "0012345678905",
+    "restricted": false
+  },
+  {
+    "code": "4006381333931",
+    "normalized": "4006381333931",
+    "restricted": false
+  },
+  {
+    "code": "96385074",
+    "normalized": "0000096385074",
+    "restricted": false
+  },
+  {
+    "code": "02345678",
+    "normalized": "0000002345678",
+    "restricted": true
+  },
+  {
+    "code": "12345670",
+    "normalized": "0000012345670",
+    "restricted": false
+  },
+  {
+    "code": "4012345678901",
+    "normalized": "4012345678901",
+    "restricted": false
+  },
+  {
+    "code": "2912345678908",
+    "normalized": "2912345678908",
+    "restricted": true
+  },
+  {
+    "code": "3012345678908",
+    "normalized": "3012345678908",
+    "restricted": false
+  },
+  {
+    "code": "012345678905",
+    "normalized": "0012345678905",
+    "restricted": false
+  },
+  {
+    "code": "412345678905",
+    "normalized": "0412345678905",
+    "restricted": true
+  },
+  {
+    "code": "0412345678905",
+    "normalized": "0412345678905",
+    "restricted": true
+  }
+]

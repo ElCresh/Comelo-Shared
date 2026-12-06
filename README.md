@@ -12,6 +12,17 @@ Assets and contracts shared by [Entro-Web](https://github.com/ElCresh/Entro-Web)
 The web project consumes this repository as an npm dependency from git, the mobile app as a
 pub dependency from git.
 
+## Shape map and barcode fixtures
+
+- `data/packaging-shapes.json`: maps Open Food Facts packaging shape tags and product category
+  tags to one of the shapes in `assets/shapes`. Resolution order: the user's choice, the first
+  mapped `packagings[].shape`, the product categories from the most to the least specific, then
+  `generic`. A reference implementation lives in `tools/packaging-shapes.test.mjs`.
+- `api/fixtures/barcodes.json`: barcode normalization and restricted-code cases that both
+  clients and the server must reproduce.
+- `tools/off-sample.mjs <out.json>`: downloads a small sample from Open Food Facts and writes
+  frequency statistics used to maintain the shape map (one request every 6 seconds).
+
 ## Regenerating the style values
 
 ```bash
