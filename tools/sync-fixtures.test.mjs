@@ -27,6 +27,10 @@ const FIXTURES = [
   '13-delete-non-empty-place',
   '14-consume-closed-item',
   '15-add-into-deleted-place',
+  '16-grouped-row-two-devices-consume',
+  '17-grouped-row-reduced',
+  '18-grouped-row-open-closed-target',
+  '19-invalid-operation-does-not-block',
 ];
 
 // The fixture schema refers to the contract with relative refs ("../../openapi.yaml#/...").
@@ -79,6 +83,25 @@ test('every sync fixture validates against fixture.schema.json', () => {
         `${name} request ${i}: one result per operation`,
       );
   }
+});
+
+// Fixture requests accept any operation envelope, so that invalid operations can be tested.
+// Every other operation must match the typed Operation schema.
+test('fixture operations match Operation unless rejected as invalid', () => {
+  const { ajv } = fixtureValidator();
+  const validate = ajv.getSchema('https://entro-shared.invalid/api/openapi.yaml#/components/schemas/Operation');
+  const invalid = new Set(['invalid_data', 'unsupported_operation']);
+  for (const name of FIXTURES)
+    for (const [i, request] of loadFixture(name).requests.entries())
+      for (const [j, operation] of request.operations.entries()) {
+        const expected = request.expected_results[j];
+        const rejectedAsInvalid = expected.status === 'rejected' && invalid.has(expected.reason);
+        assert.equal(
+          validate(operation),
+          !rejectedAsInvalid,
+          `${name} request ${i} operation ${j}: ${ajv.errorsText(validate.errors)}`,
+        );
+      }
 });
 
 for (const name of FIXTURES) {
@@ -173,4 +196,143 @@ test('reference: ids used by another household', () => {
   assert.equal(state.items.find((i) => i.id === ID(20)).count, 2);
   // The operation id owned by another household is not recorded.
   assert.deepEqual(state.applied_operation_ids, [ID(101), ID(102)]);
+});
+
+test('reference: unknown operation types are rejected and recorded', () => {
+  const { state, results } = applyBatch(
+    baseState(),
+    [
+      { id: ID(100), type: 'item.freeze', occurred_at: NOW, data: { item_id: ID(20) } },
+      op(101, 'item.consume', { item_id: ID(20), count: 1 }),
+    ],
+    { now: NOW },
+  );
+  assert.deepEqual(results, [
+    { operation_id: ID(100), status: 'rejected', reason: 'unsupported_operation' },
+    { operation_id: ID(101), status: 'applied' },
+  ]);
+  assert.equal(state.items.find((i) => i.id === ID(20)).count, 1);
+  assert.deepEqual(state.applied_operation_ids, [ID(100), ID(101)]);
+});
+
+test('reference: data that does not match the type is invalid_data', () => {
+  const { state, results } = applyBatch(
+    baseState(),
+    [
+      op(100, 'item.consume', { item_id: ID(20) }),
+      { id: ID(101), type: 'item.consume', occurred_at: NOW },
+      op(102, 'place.create', { place_id: ID(3), name: 'Shelf', type: 'garage', position: 1 }),
+      op(103, 'item.consume', { item_id: ID(20), count: 1, extra: true }),
+    ],
+    { now: NOW },
+  );
+  assert.deepEqual(
+    results.map((r) => r.reason),
+    ['invalid_data', 'invalid_data', 'invalid_data', 'invalid_data'],
+  );
+  assert.equal(state.items.find((i) => i.id === ID(20)).count, 2);
+  assert.equal(state.places.length, 1);
+});
+
+test('reference: restricted barcodes are rejected, never cleared', () => {
+  const { state, results } = applyBatch(
+    baseState(),
+    [
+      op(100, 'product.create', { product_id: ID(11), barcode: '2012345678906', name: 'Ham' }),
+      op(101, 'product.update', { product_id: ID(10), barcode: '20123450' }),
+    ],
+    { now: NOW },
+  );
+  assert.deepEqual(results, [
+    { operation_id: ID(100), status: 'rejected', reason: 'invalid_barcode' },
+    { operation_id: ID(101), status: 'rejected', reason: 'invalid_barcode' },
+  ]);
+  assert.equal(state.products.length, 1);
+  assert.equal(state.products[0].barcode, null);
+});
+
+// Spill-over: identical items of a row shown as one.
+function rowState() {
+  const s = baseState();
+  s.places.push(place(ID(3), 'Pantry', 'pantry', 1));
+  s.items = [
+    item({ id: ID(20), product_id: ID(10), place_id: ID(1), count: 1, expiry_date: '2026-12-20' }),
+    // Identical, created later.
+    item({ id: ID(21), product_id: ID(10), place_id: ID(1), count: 2, expiry_date: '2026-12-20', created_at: '2026-12-03T10:00:00Z' }),
+    // Identical, same created_at as 21: the lower id comes first, so 21 before 22.
+    item({ id: ID(22), product_id: ID(10), place_id: ID(1), count: 1, expiry_date: '2026-12-20', created_at: '2026-12-03T10:00:00Z' }),
+    // Not identical: opened, other expiry, other place.
+    item({ id: ID(23), product_id: ID(10), place_id: ID(1), count: 1, expiry_date: '2026-12-20', opened_on: '2026-12-05' }),
+    item({ id: ID(24), product_id: ID(10), place_id: ID(1), count: 5, expiry_date: '2026-12-21' }),
+    item({ id: ID(25), product_id: ID(10), place_id: ID(3), count: 5, expiry_date: '2026-12-20' }),
+  ];
+  return s;
+}
+const counts = (state) => Object.fromEntries(state.items.map((i) => [i.id.slice(-2), [i.count, i.closed]]));
+
+test('reference: discard and remove spill over to identical items in order', () => {
+  const { state, results } = applyBatch(
+    rowState(),
+    [
+      op(100, 'item.discard', { item_id: ID(20), count: 2 }),
+      op(101, 'item.remove', { item_id: ID(20), count: 3 }),
+    ],
+    { now: NOW },
+  );
+  assert.deepEqual(results, [
+    { operation_id: ID(100), status: 'applied' },
+    { operation_id: ID(101), status: 'reduced', reason: 'insufficient_count' },
+  ]);
+  assert.deepEqual(counts(state), {
+    20: [0, true], 21: [0, true], 22: [0, true], 23: [1, false], 24: [5, false], 25: [5, false],
+  });
+});
+
+test('reference: a closed item with no identical items left is still item_closed', () => {
+  const s = rowState();
+  s.items = s.items.filter((i) => i.id !== ID(21) && i.id !== ID(22));
+  const { results } = applyBatch(
+    s,
+    [
+      op(100, 'item.consume', { item_id: ID(20), count: 1 }),
+      op(101, 'item.consume', { item_id: ID(20), count: 1 }),
+      op(102, 'item.open', { item_id: ID(20), new_item_id: ID(30), opened_on: '2026-12-06' }),
+      op(103, 'item.move', { item_id: ID(20), count: 1, place_id: ID(3), target_item_id: ID(25) }),
+    ],
+    { now: NOW },
+  );
+  assert.deepEqual(results.map((r) => [r.status, r.reason]), [
+    ['applied', undefined],
+    ['rejected', 'item_closed'],
+    ['rejected', 'item_closed'],
+    ['rejected', 'item_closed'],
+  ]);
+});
+
+test('reference: an opened item never spills over', () => {
+  const { state, results } = applyBatch(rowState(), [op(100, 'item.consume', { item_id: ID(23), count: 2 })], {
+    now: NOW,
+  });
+  assert.deepEqual(results, [{ operation_id: ID(100), status: 'reduced', reason: 'insufficient_count' }]);
+  assert.deepEqual(counts(state)[21], [2, false]);
+});
+
+test('reference: item.move spills over to identical items', () => {
+  const { state, results } = applyBatch(
+    rowState(),
+    [
+      op(100, 'item.move', { item_id: ID(20), count: 3, place_id: ID(3), target_item_id: ID(25) }),
+      op(101, 'item.consume', { item_id: ID(20), count: 1 }),
+      op(102, 'item.move', { item_id: ID(20), count: 1, place_id: ID(3), target_item_id: ID(26) }),
+    ],
+    { now: NOW },
+  );
+  assert.deepEqual(results.map((r) => [r.status, r.reason]), [
+    ['applied', undefined],
+    ['applied', undefined],
+    ['rejected', 'item_closed'],
+  ]);
+  assert.deepEqual(counts(state), {
+    20: [0, true], 21: [0, true], 22: [0, true], 23: [1, false], 24: [5, false], 25: [8, false],
+  });
 });

@@ -34,7 +34,10 @@ of `api/openapi.yaml` with relative refs):
 - `initial`: the household state before the first request.
 - `requests`: applied in order. Each has `device` (a label), `received_at` (the server time of
   the request, which becomes `created_at` of the items it creates), `operations` and
-  `expected_results` (one `OperationResult` per operation, in the same order).
+  `expected_results` (one `OperationResult` per operation, in the same order). Like a sync
+  request, `operations` are checked only as `OperationEnvelope`, so a scenario can include an
+  operation rejected with `invalid_data` or `unsupported_operation`; every other operation
+  matches `Operation`.
 - `expected`: the household state after the last request.
 
 The state is `{ places, deleted_places, products, items, product_aliases,

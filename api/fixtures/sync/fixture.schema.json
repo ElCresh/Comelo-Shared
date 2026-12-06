@@ -85,7 +85,8 @@
         "operations": {
           "type": "array",
           "minItems": 1,
-          "items": { "$ref": "../../openapi.yaml#/components/schemas/Operation" }
+          "description": "Operations as sent to the server. Like a sync request, only the envelope is checked here, so that fixtures can include operations rejected with invalid_data or unsupported_operation; every other operation matches Operation.",
+          "items": { "$ref": "../../openapi.yaml#/components/schemas/OperationEnvelope" }
         },
         "expected_results": {
           "type": "array",

@@ -49,6 +49,16 @@ test('keys are OFF tags', () => {
   assert.ok(Object.keys(map.categories).length >= 30);
 });
 
+test('packaging components never decide the shape', () => {
+  // Shapes of a part of the package, not of the container that holds the food.
+  const components = [
+    'en:bottle-cap', 'en:film', 'en:wrapper', 'en:lid', 'en:lid-or-cap', 'en:label', 'en:fastener',
+    'en:sheet', 'en:capsule', 'en:seal', 'en:tie', 'en:overpack', 'en:tube', 'en:packaging', 'en:unknown',
+  ];
+  for (const c of components) assert.equal(map.packaging_shapes[c], undefined, c);
+  assert.equal(resolveShape({ packagingShapes: ['en:bottle-cap', 'en:film', 'en:jar'] }), 'jar');
+});
+
 test('barcode fixtures are consistent', () => {
   const required = {
     '8076809513753': { normalized: '8076809513753', restricted: false },

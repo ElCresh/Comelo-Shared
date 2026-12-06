@@ -8,11 +8,28 @@
 // Cursors and sequence numbers are left out.
 
 import { readFileSync } from 'node:fs';
+import Ajv2020 from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
+import { parse } from 'yaml';
 
 const shapeMap = JSON.parse(readFileSync(new URL('../data/packaging-shapes.json', import.meta.url), 'utf8'));
 
+// One validator per operation type, from the typed Operation schemas of the contract. The
+// request schema only checks the envelope of each operation; type and data are checked here.
+const contract = parse(readFileSync(new URL('../api/openapi.yaml', import.meta.url), 'utf8'));
+const operationValidators = (() => {
+  const ajv = new Ajv2020({ strict: false, allErrors: true });
+  addFormats(ajv);
+  ajv.addSchema({ $id: 'contract', components: contract.components });
+  const mapping = contract.components.schemas.Operation.discriminator.mapping;
+  return new Map(
+    Object.entries(mapping).map(([type, ref]) => [type, ajv.compile({ $ref: `contract${ref}` })]),
+  );
+})();
+
 // Barcode rule (cases in api/fixtures/barcodes.json): digits only, 8, 12 or 13 characters,
-// padded to 13. Restricted codes (in-store or restricted circulation) are stored as null.
+// padded to 13. Restricted codes (in-store or restricted circulation) do not identify a
+// product: operations reject them like invalid codes.
 export function normalizeBarcode(code) {
   if (!/^\d+$/.test(code) || ![8, 12, 13].includes(code.length)) return { valid: false, barcode: null };
   const normalized = code.padStart(13, '0');
@@ -22,7 +39,7 @@ export function normalizeBarcode(code) {
     const prefix = Number(normalized.slice(0, 2));
     restricted = prefix === 2 || prefix === 4 || (prefix >= 20 && prefix <= 29);
   }
-  return { valid: true, barcode: restricted ? null : normalized };
+  return restricted ? { valid: false, barcode: null } : { valid: true, barcode: normalized };
 }
 
 // Shape derived from Open Food Facts data: first mapped packaging shape, then categories
@@ -46,6 +63,9 @@ const PRODUCT_FIELDS = [
   'typical_shelf_life_days',
   'opened_shelf_life_days',
 ];
+
+const byOrder = (a, b) =>
+  a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 
 const firstOfMonth = (date) => `${date.slice(0, 8)}01`;
 
@@ -91,6 +111,39 @@ export function applyBatch(state, operations, { now } = {}) {
   };
   const close = (item) => {
     if (item.count === 0) item.closed = true;
+  };
+  // Items identical to `item` (same product, place and expiry, not opened, not closed),
+  // oldest first: created_at, then id. An opened item has no identical items.
+  const identicalTo = (item) =>
+    item.opened_on != null
+      ? []
+      : s.items
+          .filter(
+            (i) =>
+              i.id !== item.id &&
+              i.product_id === item.product_id &&
+              i.place_id === item.place_id &&
+              i.expiry_date === item.expiry_date &&
+              i.expiry_month_only === item.expiry_month_only &&
+              i.opened_on == null &&
+              !i.closed,
+          )
+          .sort((a, b) => byOrder(a, b));
+  // The item itself, then its identical items: a row shown as one on the devices.
+  const group = (item) => [item, ...identicalTo(item)];
+  const available = (item) => group(item).reduce((n, i) => n + (i.closed ? 0 : i.count), 0);
+  // Takes up to `count` packages from the group of `item`; returns the number taken.
+  const takeFromGroup = (item, count) => {
+    let taken = 0;
+    for (const i of group(item)) {
+      if (taken === count) break;
+      if (i.closed) continue;
+      const k = Math.min(count - taken, i.count);
+      i.count -= k;
+      close(i);
+      taken += k;
+    }
+    return taken;
   };
 
   const rules = {
@@ -188,9 +241,11 @@ export function applyBatch(state, operations, { now } = {}) {
     'item.discard': take,
     'item.remove': take,
     'item.open'(d) {
-      const source = findItem(d.item_id);
-      if (!source) return rejected('unknown_item');
-      if (source.closed) return rejected('item_closed');
+      const target = findItem(d.item_id);
+      if (!target) return rejected('unknown_item');
+      // A closed item opens a package of its oldest identical item instead.
+      const source = target.closed ? identicalTo(target)[0] : target;
+      if (!source) return rejected('item_closed');
       if (source.opened_on != null) return rejected('already_opened');
       if (findItem(d.new_item_id) || other.has(d.new_item_id)) return rejected('id_conflict');
       const product = findProduct(source.product_id);
@@ -217,7 +272,7 @@ export function applyBatch(state, operations, { now } = {}) {
     'item.move'(d) {
       const source = findItem(d.item_id);
       if (!source) return rejected('unknown_item');
-      if (source.closed) return rejected('item_closed');
+      if (available(source) === 0) return rejected('item_closed');
       if (findDeletedPlace(d.place_id)) return rejected('place_deleted');
       if (!findPlace(d.place_id)) return rejected('unknown_place');
       if (d.place_id === source.place_id) return rejected('same_place');
@@ -232,9 +287,7 @@ export function applyBatch(state, operations, { now } = {}) {
           source.opened_on == null;
         if (!identical) return rejected('target_mismatch');
       } else if (other.has(d.target_item_id)) return rejected('id_conflict');
-      const k = Math.min(d.count, source.count);
-      source.count -= k;
-      close(source);
+      const k = takeFromGroup(source, d.count);
       if (target) {
         target.count += k;
         target.closed = false;
@@ -259,10 +312,8 @@ export function applyBatch(state, operations, { now } = {}) {
   function take(d) {
     const item = findItem(d.item_id);
     if (!item) return rejected('unknown_item');
-    if (item.closed) return rejected('item_closed');
-    const k = Math.min(d.count, item.count);
-    item.count -= k;
-    close(item);
+    if (available(item) === 0) return rejected('item_closed');
+    const k = takeFromGroup(item, d.count);
     return k < d.count ? reduced('insufficient_count') : ok();
   }
 
@@ -274,6 +325,14 @@ export function applyBatch(state, operations, { now } = {}) {
     }
     if (other.has(op.id)) {
       results.push({ operation_id: op.id, status: 'rejected', reason: 'id_conflict' });
+      continue;
+    }
+    const validate = operationValidators.get(op.type);
+    const invalid = !validate ? 'unsupported_operation' : !validate(op) ? 'invalid_data' : null;
+    if (invalid) {
+      recorded.add(op.id);
+      s.applied_operation_ids.push(op.id);
+      results.push({ operation_id: op.id, status: 'rejected', reason: invalid });
       continue;
     }
     const data = { ...op.data };

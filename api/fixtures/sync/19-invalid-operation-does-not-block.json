@@ -1,0 +1,125 @@
+{
+  "description": "A batch with an operation whose data does not match its type (count 0) and a valid one. Only the envelope of each operation is validated for the whole request, so the batch is accepted: the invalid operation is rejected with invalid_data and recorded, and the valid one is applied. The device queue is never blocked by one bad operation.",
+  "initial": {
+    "places": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Fridge",
+        "type": "fridge",
+        "position": 0
+      }
+    ],
+    "deleted_places": [],
+    "products": [
+      {
+        "id": "20000000-0000-4000-8000-000000000001",
+        "barcode": "4006381333931",
+        "name": "Greek yogurt",
+        "brand": null,
+        "package_description": "4 x 125 g",
+        "shape": null,
+        "resolved_shape": "jar",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null
+      }
+    ],
+    "items": [
+      {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 2,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-01T10:00:00Z"
+      }
+    ],
+    "product_aliases": [],
+    "applied_operation_ids": [],
+    "other_household_ids": []
+  },
+  "requests": [
+    {
+      "device": "A",
+      "received_at": "2026-12-06T09:00:00Z",
+      "operations": [
+        {
+          "id": "40000000-0000-4000-8000-000000000001",
+          "type": "item.consume",
+          "occurred_at": "2026-12-06T08:50:00Z",
+          "data": {
+            "item_id": "30000000-0000-4000-8000-000000000001",
+            "count": 0
+          }
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000002",
+          "type": "item.consume",
+          "occurred_at": "2026-12-06T08:55:00Z",
+          "data": {
+            "item_id": "30000000-0000-4000-8000-000000000001",
+            "count": 1
+          }
+        }
+      ],
+      "expected_results": [
+        {
+          "operation_id": "40000000-0000-4000-8000-000000000001",
+          "status": "rejected",
+          "reason": "invalid_data"
+        },
+        {
+          "operation_id": "40000000-0000-4000-8000-000000000002",
+          "status": "applied"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "places": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Fridge",
+        "type": "fridge",
+        "position": 0
+      }
+    ],
+    "deleted_places": [],
+    "products": [
+      {
+        "id": "20000000-0000-4000-8000-000000000001",
+        "barcode": "4006381333931",
+        "name": "Greek yogurt",
+        "brand": null,
+        "package_description": "4 x 125 g",
+        "shape": null,
+        "resolved_shape": "jar",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null
+      }
+    ],
+    "items": [
+      {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 1,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-01T10:00:00Z"
+      }
+    ],
+    "product_aliases": [],
+    "applied_operation_ids": [
+      "40000000-0000-4000-8000-000000000001",
+      "40000000-0000-4000-8000-000000000002"
+    ],
+    "other_household_ids": []
+  }
+}

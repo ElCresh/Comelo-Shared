@@ -192,7 +192,7 @@ const REASONS = [
   'insufficient_count', 'merged', 'place_restored', 'unknown_item', 'unknown_product',
   'unknown_place', 'item_closed', 'item_opened', 'already_opened', 'not_opened',
   'opened_on_required', 'same_place', 'target_mismatch', 'place_deleted', 'place_not_empty',
-  'id_conflict', 'invalid_barcode', 'barcode_in_use', 'invalid_data',
+  'id_conflict', 'invalid_barcode', 'barcode_in_use', 'invalid_data', 'unsupported_operation',
 ];
 
 function operationVariants() {
@@ -247,6 +247,78 @@ test('sync request example covers every operation type', () => {
   assert.ok(values.length > 0, 'no SyncRequest example');
   const types = new Set(values.flatMap((v) => v.operations.map((o) => o.type)));
   assert.deepEqual([...types].sort(), Object.keys(OPERATION_DATA).sort());
+});
+
+function compileSchema(name) {
+  const ajv = new Ajv2020({ strict: false, allErrors: true });
+  addFormats(ajv);
+  ajv.addSchema({ $id: 'doc', components: doc.components });
+  return ajv.compile({ $ref: `doc#/components/schemas/${name}` });
+}
+
+test('sync request validates only the envelope of each operation', () => {
+  const validate = compileSchema('SyncRequest');
+  const envelope = (fields) => ({
+    id: '41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f40',
+    type: 'item.consume',
+    occurred_at: '2026-12-06T08:00:00Z',
+    data: { item_id: 'b8d0f2a4-6c8e-4a1b-9d3f-5e7a9c1b3d5f', count: 1 },
+    ...fields,
+  });
+  const request = (...operations) => ({ cursor: 0, operations });
+  // Accepted, then rejected per operation by the server.
+  assert.ok(validate(request(envelope({ type: 'item.freeze' }))), 'unknown type');
+  assert.ok(validate(request(envelope({ data: { item_id: 'x', count: 0 } }))), 'invalid data');
+  assert.ok(validate(request(envelope({ data: undefined }))), 'missing data');
+  // The envelope itself is strict.
+  assert.ok(!validate(request(envelope({ id: 'not-a-uuid' }))), 'id must be a uuid');
+  assert.ok(!validate(request(envelope({ type: 3 }))), 'type must be a string');
+  assert.ok(!validate(request(envelope({ occurred_at: 'yesterday' }))), 'occurred_at must be a date-time');
+  const { occurred_at, ...noTime } = envelope({});
+  assert.ok(!validate(request(noTime)), 'occurred_at is required');
+  assert.ok(!validate(request(...Array.from({ length: 501 }, () => envelope({})))), 'at most 500');
+  assert.ok(!validate({ operations: [] }), 'cursor is required');
+});
+
+test('barcode lookup texts fit the product columns', () => {
+  const lookup = doc.components.schemas.BarcodeLookup.properties;
+  const product = doc.components.schemas.Product.properties;
+  assert.equal(lookup.name.maxLength, 150);
+  assert.equal(lookup.brand.maxLength, 100);
+  assert.equal(lookup.quantity.maxLength, 50);
+  assert.equal(lookup.name.maxLength, product.name.maxLength);
+  assert.equal(lookup.brand.maxLength, product.brand.maxLength);
+  assert.equal(lookup.quantity.maxLength, product.package_description.maxLength);
+});
+
+test('rate limits on registration and invitations', () => {
+  for (const [path, method] of [
+    ['/auth/register', 'post'],
+    ['/auth/token', 'post'],
+    ['/invitations/{token}', 'get'],
+    ['/invitations/{token}/accept', 'post'],
+  ])
+    assert.equal(
+      doc.paths[path][method].responses['429']?.$ref,
+      '#/components/responses/TooManyRequests',
+      `${method.toUpperCase()} ${path}`,
+    );
+});
+
+test('the source code example points to Entro-Web', () => {
+  const text = readFileSync(file, 'utf8');
+  const urls = [...text.matchAll(/source_url: (\S+)/g)].map((m) => m[1]);
+  assert.ok(urls.length > 0);
+  for (const url of urls) assert.equal(url, 'https://github.com/ElCresh/Entro-Web');
+});
+
+test('changing the email needs the current password', () => {
+  const validate = compileSchema('UserUpdate');
+  assert.ok(validate({ name: 'Giulia R.' }));
+  assert.ok(validate({ email: 'g@example.com', current_password: 'secret' }));
+  assert.ok(!validate({ email: 'g@example.com' }), 'email without current_password');
+  assert.ok(!validate({ current_password: 'secret' }), 'nothing to change');
+  assert.ok(!validate({}), 'empty');
 });
 
 // Reference implementation of the effective expiry (cases in api/fixtures/effective-expiry.json).

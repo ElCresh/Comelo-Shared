@@ -58,7 +58,7 @@ paths:
               example:
                 registration_open: true
                 version: 0.1.0
-                source_url: https://github.com/Entro-App/entro-web
+                source_url: https://github.com/ElCresh/Entro-Web
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /auth/register:
@@ -122,6 +122,8 @@ paths:
                     message: The invitation token is invalid or has expired.
                     errors:
                       invitation_token: [The invitation token is invalid or has expired.]
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /auth/token:
     post:
       operationId: createToken
@@ -211,15 +213,26 @@ paths:
       operationId: updateMe
       tags: [Account]
       summary: Update name or email
-      description: Only the fields present are changed.
+      description: |
+        Only the fields present are changed. Changing `email` requires `current_password`;
+        if it is missing or wrong the call fails with 422 (`errors.current_password`) and
+        nothing is changed.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/UserUpdate'
-            example:
-              name: Giulia R.
+            examples:
+              name:
+                summary: Change the name
+                value:
+                  name: Giulia R.
+              email:
+                summary: Change the email, with the current password
+                value:
+                  email: giulia.r@example.com
+                  current_password: correct horse battery
       responses:
         '200':
           description: The updated person.
@@ -234,7 +247,20 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthenticated'
         '422':
-          $ref: '#/components/responses/ValidationFailed'
+          description: |
+            Invalid fields (Laravel validation format), including a missing or wrong
+            `current_password` when `email` changes.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              examples:
+                wrongPassword:
+                  summary: Email change with a missing or wrong current password
+                  value:
+                    message: The password is incorrect.
+                    errors:
+                      current_password: [The password is incorrect.]
     delete:
       operationId: deleteMe
       tags: [Account]
@@ -608,7 +634,10 @@ paths:
       summary: Create an invitation
       description: |
         Owner only. The invitation is single-use and expires 7 days after creation. The token
-        and the link are returned only in this response.
+        and the link are returned only in this response. The token carries at least 128
+        random bits; the server stores only its hash and compares hashes when a token is
+        presented. Invitation pages (the link in `url`) are served with
+        `Referrer-Policy: no-referrer`, so the token never leaks to other sites.
       responses:
         '201':
           description: Invitation created.
@@ -660,7 +689,8 @@ paths:
       description: |
         Public, so the app or web page can show who invited the person before sign-in. An
         unknown token returns 404; a known token that is expired, used or revoked returns
-        `valid: false`.
+        `valid: false`. Tokens are looked up by hash, and invitation pages are served with
+        `Referrer-Policy: no-referrer`.
       security: []
       responses:
         '200':
@@ -715,6 +745,8 @@ paths:
               example:
                 error: already_member
                 message: You are already a member of this household.
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /households/{householdId}/snapshot:
     parameters:
       - $ref: '#/components/parameters/householdId'
@@ -725,6 +757,8 @@ paths:
       description: |
         Returns the current state of the household and the cursor to use for the next sync.
         A device calls it on first use of a household and after a 422 `invalid_cursor`.
+        The rows and the cursor are read in one transaction under the same household lock
+        as sync, so the cursor matches the rows exactly and no change is missed or seen twice.
 
         Contents: places that are not deleted, all products, all product aliases and **only
         the items that are not closed** (`closed: false`). Closed items stay on the server
@@ -812,15 +846,22 @@ paths:
 
         Processing:
         1. Not a member, or household deleted: 404.
-        2. The request is validated against the schema; if it is not valid, 422 and no
-           operation is applied. A `cursor` greater than the household's last assigned value
-           is 422 with `error: invalid_cursor`; the device then reloads the snapshot.
+        2. Only the envelope is validated for the whole request: `cursor`, at most 500
+           `operations`, and for each operation a uuid `id`, a string `type` and an
+           `occurred_at`. If the envelope is not valid, 422 and no operation is applied. A
+           `cursor` greater than the household's last assigned value is 422 with
+           `error: invalid_cursor`; the device then reloads the snapshot. The `type` and
+           `data` of each operation are checked one by one in step 4, so one bad operation
+           never blocks the queue.
         3. Syncs of the same household are applied one at a time. Operations are applied in
            array order; a `rejected` result does not stop the following ones.
         4. For each operation: an `id` already received for this household gives `duplicate`
            with no effect, so a batch sent twice (for example after a network timeout) never
            applies twice; an `id` already used in another household gives `rejected`
-           `id_conflict`. Every `product_id` in `data` that is the `old_product_id` of a
+           `id_conflict`. An unknown `type` gives `rejected` `unsupported_operation`, and
+           `data` that does not match the schema of its type (`PlaceCreateOperation` ...
+           `ItemUpdateOperation`) gives `rejected` `invalid_data`; both are recorded like
+           other rejections. Every `product_id` in `data` that is the `old_product_id` of a
            product alias is replaced by the alias's `product_id`. Then the rule of the type
            applies (below). `occurred_at` is informative only and never decides the order.
         5. `changes` holds the current state of every row changed after the request's
@@ -829,30 +870,42 @@ paths:
            product aliases, and the ids of deleted places in `deleted.places`.
         6. `cursor` is the household's last assigned value after the request.
 
+        Identical items: items of the same product (after aliases), place, `expiry_date` and
+        `expiry_month_only`, not opened and not closed. Devices show them as one row and
+        turn an action on the row into operations on single items, oldest first. Two
+        devices can then both take from the same oldest item, so the server spills over:
+        when the item of a consume, discard, remove, open or move is closed or has fewer
+        packages than asked, the rest is taken from its identical items, oldest first
+        (`created_at`, then `id`). An opened item has no identical items.
+
         Rules per type (the item is the one with `id = data.item_id` in this household;
         if it does not exist the result is `rejected` `unknown_item`; any other operation
-        than `item.add` on a closed item is `rejected` `item_closed`):
+        than `item.add` on a closed item with no identical items left is `rejected`
+        `item_closed`):
         - `item.add`: if the item exists, adds `count` to it and reopens it if it was closed
           (additions are never lost); `rejected` `item_opened` if it is an opened item. If it
           does not exist, creates it (unknown product or place: `unknown_product`,
           `unknown_place`). A deleted place is restored (`applied`, `place_restored`).
-        - `item.consume`, `item.discard`, `item.remove`: remove `min(count, remaining)`;
-          `reduced` `insufficient_count` if fewer were left. Counts never go below zero; an
-          item at zero is closed. The three types differ only for statistics (eaten, wasted,
-          entered by mistake).
-        - `item.open`: takes one package from the item into a new opened item `new_item_id`
-          with `count: 1` (`already_opened`, `id_conflict`); a given
-          `opened_shelf_life_days` also becomes the product's last used value.
-        - `item.move`: moves `min(count, remaining)` packages to `place_id`, into the
-          identical item `target_item_id` if it exists (`target_mismatch` otherwise) or into
-          a new item with that id (`same_place`, `unknown_place`, `place_deleted`,
+        - `item.consume`, `item.discard`, `item.remove`: remove `count` packages from the
+          item, then from its identical items (spill-over); `applied` when all were taken,
+          `reduced` `insufficient_count` only if the item and its identical items together
+          had fewer. Counts never go below zero; an item at zero is closed. The three types
+          differ only for statistics (eaten, wasted, entered by mistake).
+        - `item.open`: takes one package from the item (or, if it is closed, from its oldest
+          identical item) into a new opened item `new_item_id` with `count: 1`
+          (`already_opened`, `id_conflict`); a given `opened_shelf_life_days` also becomes
+          the product's last used value.
+        - `item.move`: moves `count` packages, with the same spill-over, to `place_id`, into
+          the identical item `target_item_id` if it exists (`target_mismatch` otherwise) or
+          into a new item with that id (`same_place`, `unknown_place`, `place_deleted`,
           `insufficient_count`).
         - `item.update`, `product.update`, `place.update`: write only the fields present; the
           last one received by the server wins, field by field. `item.update` never changes
           count, place or product; opening fields need an opened item (`not_opened`) and
           `opened_on` cannot become null (`opened_on_required`).
-        - `product.create`: the barcode is normalized to EAN-13 (`invalid_barcode`); an
-          in-store barcode is stored as null. If the household already has a product with
+        - `product.create`: the barcode is normalized to EAN-13; a code that is not valid,
+          or an in-store or restricted-circulation code, is `invalid_barcode` (the device
+          creates such products without a barcode). If the household already has a product with
           the same barcode, the two are merged: a product alias is created and the result is
           `applied` `merged`. `barcode` and `name` cannot both be null (`invalid_data`).
           `product.update` also rejects a barcode used by another product (`barcode_in_use`).
@@ -887,9 +940,10 @@ paths:
           $ref: '#/components/responses/NotFound'
         '422':
           description: |
-            The request does not match the schema (Laravel validation format) and nothing was
-            applied, or `cursor` is ahead of the server (`error: invalid_cursor`): reload the
-            snapshot, then send the queue again.
+            The envelope of the request is not valid (Laravel validation format) and nothing
+            was applied, or `cursor` is ahead of the server (`error: invalid_cursor`): reload
+            the snapshot, then send the queue again. An operation with an unknown `type` or
+            invalid `data` does not cause a 422: it is rejected on its own.
           content:
             application/json:
               schema:
@@ -1020,7 +1074,9 @@ components:
       name: token
       in: path
       required: true
-      description: Secret invitation token, as shown at creation.
+      description: |
+        Secret invitation token, as shown at creation: at least 128 random bits, stored and
+        compared by the server only as a hash.
       schema:
         type: string
         minLength: 16
@@ -1337,7 +1393,7 @@ components:
       examples:
         - registration_open: false
           version: 0.1.0
-          source_url: https://github.com/Entro-App/entro-web
+          source_url: https://github.com/ElCresh/Entro-Web
     User:
       type: object
       required: [id, name, email]
@@ -1359,8 +1415,9 @@ components:
           email: giulia@example.com
     UserUpdate:
       type: object
-      description: At least one field must be present.
-      minProperties: 1
+      description: |
+        At least one of `name` and `email` must be present. Changing `email` requires
+        `current_password` (422 if it is missing or wrong).
       additionalProperties: false
       properties:
         name:
@@ -1370,8 +1427,19 @@ components:
         email:
           type: string
           format: email
+        current_password:
+          type: string
+          format: password
+          description: The person's current password; required with `email`.
+      anyOf:
+        - required: [name]
+        - required: [email]
+      dependentRequired:
+        email: [current_password]
       examples:
         - name: Giulia R.
+        - email: giulia.r@example.com
+          current_password: correct horse battery
     RegisterRequest:
       type: object
       required: [name, email, password, device_name]
@@ -1599,7 +1667,7 @@ components:
       type: object
       description: |
         A newly created invitation. `token` and `url` are shown only in the creation response;
-        the server keeps only a hash of the token.
+        the server keeps only a hash of the token. The token carries at least 128 random bits.
       required: [id, url, token, expires_at]
       additionalProperties: false
       properties:
@@ -1943,6 +2011,35 @@ components:
           item.open: '#/components/schemas/ItemOpenOperation'
           item.move: '#/components/schemas/ItemMoveOperation'
           item.update: '#/components/schemas/ItemUpdateOperation'
+      examples:
+        - id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f46
+          type: item.consume
+          occurred_at: '2026-12-06T08:42:00Z'
+          data:
+            item_id: b8d0f2a4-6c8e-4a1b-9d3f-5e7a9c1b3d5f
+            count: 2
+    OperationEnvelope:
+      type: object
+      description: |
+        An operation as accepted in `SyncRequest`: only `id`, `type` and `occurred_at` are
+        checked for the whole request. `type` and `data` are checked per operation against
+        `Operation`: an unknown `type` is `rejected` `unsupported_operation`, `data` (or any
+        other field) that does not match the schema of its type is `rejected`
+        `invalid_data`. Devices always send operations that match `Operation`.
+      required: [id, type, occurred_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          minLength: 1
+          maxLength: 32
+        occurred_at:
+          type: string
+          format: date-time
+        data:
+          description: Checked per operation against the schema of `type`.
       examples:
         - id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f46
           type: item.consume
@@ -2310,8 +2407,8 @@ components:
       type: object
       description: |
         `id_conflict` if the id is already used by a product or a product alias, in any
-        household. `barcode` is normalized to EAN-13 (`invalid_barcode` if it cannot be);
-        an in-store barcode is stored as null. `invalid_data` if `barcode` and `name` are
+        household. `barcode` is normalized to EAN-13; `invalid_barcode` if it cannot be or if
+        it is an in-store or restricted-circulation code. `invalid_data` if `barcode` and `name` are
         both null after normalization. If the household already has a product with the same
         barcode, no product is created: a product alias is, the null fields of that product
         are filled from `data`, and the result is `applied` `merged`.
@@ -2353,8 +2450,9 @@ components:
       type: object
       description: |
         Writes the fields present (null clears a field). `unknown_product` if the product
-        does not exist after aliases; `invalid_barcode` or `barcode_in_use` for a barcode
-        that is not valid or belongs to another product of the household; `invalid_data` if
+        does not exist after aliases; `invalid_barcode` for a barcode that is not valid or
+        is an in-store or restricted-circulation code, `barcode_in_use` for one that belongs
+        to another product of the household; `invalid_data` if
         `barcode` and `name` would both be null. A rejection applies no field.
       required: [product_id]
       additionalProperties: false
@@ -2440,9 +2538,12 @@ components:
     ItemCountData:
       type: object
       description: |
-        Data of `item.consume`, `item.discard` and `item.remove`. Removes
-        `min(count, remaining)` packages; `reduced` `insufficient_count` if fewer were left.
-        An item that reaches zero is closed.
+        Data of `item.consume`, `item.discard` and `item.remove`. Removes `count` packages
+        from the item and, if it is closed or has fewer, the rest from its identical items
+        (same product, place and expiry, not opened, not closed), oldest first by
+        `created_at` then `id`. `applied` when all were taken; `reduced`
+        `insufficient_count` only if the whole group had fewer; `item_closed` if the item is
+        closed and has no identical items left. An item that reaches zero is closed.
       required: [item_id, count]
       additionalProperties: false
       properties:
@@ -2460,8 +2561,10 @@ components:
       type: object
       description: |
         Takes one package from the item into a new opened item `new_item_id` with `count` 1
-        and the same product, place and expiry. `item_closed` (no opened item is created),
-        `already_opened`, `id_conflict`. Without `opened_shelf_life_days` the product's last
+        and the same product, place and expiry. If the item is closed, the package comes
+        from its oldest identical item (by `created_at`, then `id`); `item_closed` (no
+        opened item is created) only if there is none. `already_opened`, `id_conflict`.
+        Without `opened_shelf_life_days` the product's last
         used value applies; with it, it also becomes the product's last used value.
       required: [item_id, new_item_id, opened_on]
       additionalProperties: false
@@ -2486,8 +2589,10 @@ components:
     ItemMoveData:
       type: object
       description: |
-        Moves `min(count, remaining)` packages to `place_id` (`reduced` `insufficient_count`
-        if fewer were left). If `target_item_id` exists it must be identical to the source
+        Moves `count` packages to `place_id`, taken from the item and, if it is closed or has
+        fewer, from its identical items, oldest first (`reduced` `insufficient_count` only if
+        the whole group had fewer; `item_closed` if it is closed with no identical items
+        left). If `target_item_id` exists it must be identical to the source
         in the destination place (same product and expiry, both not opened), otherwise
         `target_mismatch`; it is incremented and reopened if closed. Otherwise it is created
         with the source's fields, opening included. `unknown_place`, `place_deleted`,
@@ -2565,13 +2670,13 @@ components:
 
         | Code | Status | When |
         |---|---|---|
-        | `insufficient_count` | `reduced` | fewer packages left than consumed, discarded, removed or moved |
+        | `insufficient_count` | `reduced` | fewer packages left, in the item and its identical items together, than consumed, discarded, removed or moved |
         | `merged` | `applied` | `product.create` merged into a product with the same barcode |
         | `place_restored` | `applied` | `item.add` into a deleted place, which is restored |
         | `unknown_item` | `rejected` | no such item in the household |
         | `unknown_product` | `rejected` | no such product in the household, after aliases |
         | `unknown_place` | `rejected` | no such place in the household |
-        | `item_closed` | `rejected` | an operation other than `item.add` on a closed item |
+        | `item_closed` | `rejected` | an operation other than `item.add` on a closed item with no identical items left |
         | `item_opened` | `rejected` | `item.add` on an opened item |
         | `already_opened` | `rejected` | `item.open` on an opened item |
         | `not_opened` | `rejected` | `item.update` of opening fields on an item that is not opened |
@@ -2581,9 +2686,10 @@ components:
         | `place_deleted` | `rejected` | `item.move` or `place.update` on a deleted place |
         | `place_not_empty` | `rejected` | `place.delete` of a place with items that are not closed |
         | `id_conflict` | `rejected` | an id to create is already used, in this or another household; or the operation id is used in another household (not recorded) |
-        | `invalid_barcode` | `rejected` | the barcode is not valid |
+        | `invalid_barcode` | `rejected` | the barcode is not valid, or is an in-store or restricted-circulation code |
         | `barcode_in_use` | `rejected` | `product.update` with a barcode used by another product |
-        | `invalid_data` | `rejected` | a product with neither barcode nor name |
+        | `invalid_data` | `rejected` | `data` does not match the schema of its type, or a product with neither barcode nor name |
+        | `unsupported_operation` | `rejected` | the `type` is not one of the operation types known to the server |
       enum:
         - insufficient_count
         - merged
@@ -2604,6 +2710,7 @@ components:
         - invalid_barcode
         - barcode_in_use
         - invalid_data
+        - unsupported_operation
       examples: [insufficient_count]
     OperationResult:
       type: object
@@ -2636,9 +2743,11 @@ components:
         operations:
           type: array
           maxItems: 500
-          description: Queued operations in the order they were made; may be empty.
+          description: |
+            Queued operations in the order they were made; may be empty. Each one is sent as
+            an `Operation`; the request only checks its envelope (`OperationEnvelope`).
           items:
-            $ref: '#/components/schemas/Operation'
+            $ref: '#/components/schemas/OperationEnvelope'
       examples:
         - cursor: 42
           operations:
@@ -2703,6 +2812,11 @@ components:
             places: []
     SyncResponse:
       type: object
+      description: |
+        The device drops every operation that has a result from its queue, applies
+        `changes` to its local copy and stores `cursor`. It then re-applies on top of that
+        state the operations still in its queue, including those made while the request
+        was in flight, so the local view keeps them until they are sent.
       required: [results, changes, cursor]
       additionalProperties: false
       properties:
@@ -2742,7 +2856,8 @@ components:
       description: |
         Product data from Open Food Facts for a barcode (data under the ODbL; credit Open
         Food Facts). All fields except `barcode` and `found` are null (or empty) when the
-        product is not found.
+        product is not found. The server truncates the Open Food Facts texts to the lengths
+        of the product fields they fill (`name` 150, `brand` 100, `package_description` 50).
       required: [barcode, found, name, brand, quantity, shape, categories]
       additionalProperties: false
       properties:
@@ -2754,13 +2869,16 @@ components:
           type: boolean
         name:
           type: [string, 'null']
-          description: Open Food Facts `product_name`.
+          maxLength: 150
+          description: Open Food Facts `product_name`, truncated to 150 characters.
         brand:
           type: [string, 'null']
-          description: Open Food Facts `brands`.
+          maxLength: 100
+          description: Open Food Facts `brands`, truncated to 100 characters.
         quantity:
           type: [string, 'null']
-          description: Open Food Facts `quantity`, proposed as `package_description`.
+          maxLength: 50
+          description: Open Food Facts `quantity`, proposed as `package_description`; truncated to 50 characters.
         shape:
           description: |
             Shape derived from Open Food Facts: the first `packagings[].shape` in the

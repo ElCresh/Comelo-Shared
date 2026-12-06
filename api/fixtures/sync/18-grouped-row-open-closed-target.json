@@ -1,0 +1,193 @@
+{
+  "description": "Identical items A (1, oldest), D (1) and B (2), shown as one row of 4. Device A consumes 1 from the row, which closes A. Device B, offline, opened one package of the row, from A. A is closed, so the package is opened from the oldest identical item by created_at: D (created before B, although its id is higher). D is closed and the new opened item copies its product, place and expiry. B keeps 2.",
+  "initial": {
+    "places": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Fridge",
+        "type": "fridge",
+        "position": 0
+      }
+    ],
+    "deleted_places": [],
+    "products": [
+      {
+        "id": "20000000-0000-4000-8000-000000000001",
+        "barcode": "4006381333931",
+        "name": "Greek yogurt",
+        "brand": null,
+        "package_description": "4 x 125 g",
+        "shape": null,
+        "resolved_shape": "jar",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null
+      }
+    ],
+    "items": [
+      {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 1,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-01T10:00:00Z"
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000002",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 2,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-03T10:00:00Z"
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000004",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 1,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-02T10:00:00Z"
+      }
+    ],
+    "product_aliases": [],
+    "applied_operation_ids": [],
+    "other_household_ids": []
+  },
+  "requests": [
+    {
+      "device": "A",
+      "received_at": "2026-12-06T09:00:00Z",
+      "operations": [
+        {
+          "id": "40000000-0000-4000-8000-000000000001",
+          "type": "item.consume",
+          "occurred_at": "2026-12-06T08:50:00Z",
+          "data": {
+            "item_id": "30000000-0000-4000-8000-000000000001",
+            "count": 1
+          }
+        }
+      ],
+      "expected_results": [
+        {
+          "operation_id": "40000000-0000-4000-8000-000000000001",
+          "status": "applied"
+        }
+      ]
+    },
+    {
+      "device": "B",
+      "received_at": "2026-12-06T09:05:00Z",
+      "operations": [
+        {
+          "id": "40000000-0000-4000-8000-000000000002",
+          "type": "item.open",
+          "occurred_at": "2026-12-06T08:55:00Z",
+          "data": {
+            "item_id": "30000000-0000-4000-8000-000000000001",
+            "new_item_id": "30000000-0000-4000-8000-000000000005",
+            "opened_on": "2026-12-06"
+          }
+        }
+      ],
+      "expected_results": [
+        {
+          "operation_id": "40000000-0000-4000-8000-000000000002",
+          "status": "applied"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "places": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Fridge",
+        "type": "fridge",
+        "position": 0
+      }
+    ],
+    "deleted_places": [],
+    "products": [
+      {
+        "id": "20000000-0000-4000-8000-000000000001",
+        "barcode": "4006381333931",
+        "name": "Greek yogurt",
+        "brand": null,
+        "package_description": "4 x 125 g",
+        "shape": null,
+        "resolved_shape": "jar",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null
+      }
+    ],
+    "items": [
+      {
+        "id": "30000000-0000-4000-8000-000000000001",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 0,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": true,
+        "created_at": "2026-12-01T10:00:00Z"
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000002",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 2,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-03T10:00:00Z"
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000004",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 0,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": true,
+        "created_at": "2026-12-02T10:00:00Z"
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000005",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 1,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": "2026-12-06",
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-06T09:05:00Z"
+      }
+    ],
+    "product_aliases": [],
+    "applied_operation_ids": [
+      "40000000-0000-4000-8000-000000000001",
+      "40000000-0000-4000-8000-000000000002"
+    ],
+    "other_household_ids": []
+  }
+}
