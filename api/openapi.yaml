@@ -104,7 +104,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
+                $ref: '#/components/schemas/ApiError'
               example:
                 error: registration_closed
                 message: Registration is closed on this server.
@@ -572,7 +572,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
+                $ref: '#/components/schemas/ApiError'
               example:
                 error: last_member
                 message: "You are the last member of this household: delete it instead of leaving."
@@ -754,7 +754,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
+                $ref: '#/components/schemas/ApiError'
               example:
                 error: already_member
                 message: You are already a member of this household.
@@ -1063,7 +1063,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/Error'
+                $ref: '#/components/schemas/ApiError'
               example:
                 error: lookup_unavailable
                 message: Product data is not available right now.
@@ -1100,7 +1100,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: '#/components/schemas/ApiError'
           example:
             error: unauthenticated
             message: Unauthenticated.
@@ -1109,7 +1109,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: '#/components/schemas/ApiError'
           example:
             error: forbidden
             message: Only the owner can do this.
@@ -1120,7 +1120,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: '#/components/schemas/ApiError'
           example:
             error: not_found
             message: Not found.
@@ -1145,7 +1145,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/Error'
+            $ref: '#/components/schemas/ApiError'
           example:
             error: too_many_requests
             message: Too many requests.
@@ -1351,7 +1351,7 @@ components:
             places: [2c7a9e4f-8b1d-4f3a-9e6c-5a4b3c2d1e0f]
         cursor: 57
   schemas:
-    Error:
+    ApiError:
       type: object
       description: |
         Error body. `error` is a stable machine-readable code (for example `registration_closed`,
