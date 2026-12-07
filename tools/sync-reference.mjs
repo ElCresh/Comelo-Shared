@@ -1,6 +1,6 @@
 // Reference implementation of how the server applies sync operations, used only by the tests
 // in tools/sync-fixtures.test.mjs to check the fixtures in api/fixtures/sync/. It is not a
-// library: Entro-Web implements the same rules in PHP and Entro-App replays the fixtures in Dart.
+// library: Comelo-Web implements the same rules in PHP and Comelo-App replays the fixtures in Dart.
 //
 // State (see api/fixtures/sync/fixture.schema.json):
 //   { places, deleted_places, products, items, product_aliases,

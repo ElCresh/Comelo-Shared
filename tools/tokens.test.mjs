@@ -26,13 +26,13 @@ test('text pairs meet WCAG AA', () => {
 });
 test('toCss emits prefixed custom properties', () => {
   const css = toCss(loadTokens('tokens/tokens.json'));
-  assert.match(css, /--entro-color-wood-dark-top: #5b3a1c;/);
-  assert.match(css, /--entro-shadow-field: inset 0px 2px 3px #00000059;/);
+  assert.match(css, /--comelo-color-wood-dark-top: #5b3a1c;/);
+  assert.match(css, /--comelo-shadow-field: inset 0px 2px 3px #00000059;/);
 });
 test('toDart emits lowerCamelCase constants', () => {
   const dart = toDart(loadTokens('tokens/tokens.json'));
   assert.match(dart, /static const woodDarkTop = Color\(0xFF5B3A1C\);/);
-  assert.match(dart, /static const field = EntroShadowSpec\(x: 0, y: 2, blur: 3, color: Color\(0x59000000\), inset: true\);/);
+  assert.match(dart, /static const field = ComeloShadowSpec\(x: 0, y: 2, blur: 3, color: Color\(0x59000000\), inset: true\);/);
   assert.match(dart, /'egg-carton': Rect\.fromLTWH\(/);
 });
 
@@ -72,14 +72,14 @@ test('toCss emits the evening block', () => {
   const css = toCss(loadTokens('tokens/tokens.json'));
   assert.match(css, /\n\.dark \{\n/);
   const block = css.slice(css.indexOf('.dark {'));
-  assert.match(block, /--entro-color-paper: #/);
-  assert.match(block, /--entro-evening-wood-veil: #/);
-  assert.match(block, /--entro-evening-wall-veil: #/);
-  assert.match(block, /--entro-evening-lamp-glow: #/);
+  assert.match(block, /--comelo-color-paper: #/);
+  assert.match(block, /--comelo-evening-wood-veil: #/);
+  assert.match(block, /--comelo-evening-wall-veil: #/);
+  assert.match(block, /--comelo-evening-lamp-glow: #/);
 });
-test('toDart emits EntroEveningColors', () => {
+test('toDart emits ComeloEveningColors', () => {
   const dart = toDart(loadTokens('tokens/tokens.json'));
-  assert.match(dart, /class EntroEveningColors \{/);
+  assert.match(dart, /class ComeloEveningColors \{/);
   assert.match(dart, /static const woodVeil = Color\(0x/);
 });
 

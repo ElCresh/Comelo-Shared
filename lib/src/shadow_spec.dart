@@ -2,8 +2,8 @@ import 'package:flutter/painting.dart';
 
 /// A shadow described by design tokens. Inset shadows are not supported
 /// natively by Flutter, so widgets must paint them themselves.
-class EntroShadowSpec {
-  const EntroShadowSpec({
+class ComeloShadowSpec {
+  const ComeloShadowSpec({
     required this.x,
     required this.y,
     required this.blur,

@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: Entro API
+  title: Comelo API
   version: 0.0.0
   description: |
-    HTTP contract between the Entro server and its clients (web and mobile).
+    HTTP contract between the Comelo server and its clients (web and mobile).
 
     Conventions:
     - All paths are relative to the server URL, which ends in `/api/v1`.
@@ -58,7 +58,7 @@ paths:
               example:
                 registration_open: true
                 version: 0.1.0
-                source_url: https://github.com/ElCresh/Entro-Web
+                source_url: https://github.com/ElCresh/Comelo-Web
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /auth/register:
@@ -660,7 +660,7 @@ paths:
                 $ref: '#/components/schemas/Invitation'
               example:
                 id: 3c8f1e7a-52b4-4d9e-8a60-7b2d4c6e8f10
-                url: https://entro.example.org/invite/Zk3vQ9tLw2XbN7cRfY4mHs8JdAe5UgPi
+                url: https://comelo.example.org/invite/Zk3vQ9tLw2XbN7cRfY4mHs8JdAe5UgPi
                 token: Zk3vQ9tLw2XbN7cRfY4mHs8JdAe5UgPi
                 expires_at: '2026-12-13T08:30:00Z'
         '401':
@@ -1406,7 +1406,7 @@ components:
       examples:
         - registration_open: false
           version: 0.1.0
-          source_url: https://github.com/ElCresh/Entro-Web
+          source_url: https://github.com/ElCresh/Comelo-Web
     User:
       type: object
       required: [id, name, email]
@@ -1707,7 +1707,7 @@ components:
           description: Creation time plus 7 days.
       examples:
         - id: 3c8f1e7a-52b4-4d9e-8a60-7b2d4c6e8f10
-          url: https://entro.example.org/invite/Zk3vQ9tLw2XbN7cRfY4mHs8JdAe5UgPi
+          url: https://comelo.example.org/invite/Zk3vQ9tLw2XbN7cRfY4mHs8JdAe5UgPi
           token: Zk3vQ9tLw2XbN7cRfY4mHs8JdAe5UgPi
           expires_at: '2026-12-13T08:30:00Z'
     InvitationSummary:

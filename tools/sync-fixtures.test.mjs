@@ -39,7 +39,7 @@ const FIXTURES = [
 // The fixture schema refers to the contract with relative refs ("../../openapi.yaml#/...").
 // Both documents get a base URI so the refs resolve as they do on disk.
 function fixtureValidator() {
-  const base = 'https://entro-shared.invalid/api/';
+  const base = 'https://comelo-shared.invalid/api/';
   const ajv = new Ajv2020({ strict: false, allErrors: true });
   addFormats(ajv);
   ajv.addSchema({ $id: `${base}openapi.yaml`, components: doc.components });
@@ -92,7 +92,7 @@ test('every sync fixture validates against fixture.schema.json', () => {
 // Every other operation must match the typed Operation schema.
 test('fixture operations match Operation unless rejected as invalid', () => {
   const { ajv } = fixtureValidator();
-  const validate = ajv.getSchema('https://entro-shared.invalid/api/openapi.yaml#/components/schemas/Operation');
+  const validate = ajv.getSchema('https://comelo-shared.invalid/api/openapi.yaml#/components/schemas/Operation');
   const invalid = new Set(['invalid_data', 'unsupported_operation']);
   for (const name of FIXTURES)
     for (const [i, request] of loadFixture(name).requests.entries())

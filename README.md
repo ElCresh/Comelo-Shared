@@ -1,7 +1,7 @@
-# Entro-Shared
+# Comelo-Shared
 
-Assets and contracts shared by [Entro-Web](https://github.com/ElCresh/Entro-Web) and
-[Entro-App](https://github.com/ElCresh/Entro-App).
+Assets and contracts shared by [Comelo-Web](https://github.com/ElCresh/Comelo-Web) and
+[Comelo-App](https://github.com/ElCresh/Comelo-App).
 
 ## Contents
 
@@ -54,8 +54,8 @@ Arrays are compared regardless of order. Cursors and sequence numbers are not pa
 fixtures. A product with a null `shape` and a `resolved_shape` other than `generic` is read as
 having that shape from Open Food Facts.
 
-Entro-Web (PHP) must pass every fixture: load `initial`, send each request and compare the
-results and the final state. Entro-App (Dart) must pass them as well, with the same rules it
+Comelo-Web (PHP) must pass every fixture: load `initial`, send each request and compare the
+results and the final state. Comelo-App (Dart) must pass them as well, with the same rules it
 applies to its local copy. `tools/sync-reference.mjs` is a reference implementation used only by
 `tools/sync-fixtures.test.mjs` to keep the fixtures consistent; it is not a library to depend on.
 
@@ -81,7 +81,7 @@ The script crops, tiles, desaturates, lowers the contrast and exports WebP files
 
 ## License
 
-Copyright the Entro contributors. Licensed under the [GNU Affero General Public License v3.0 only](LICENSE).
-Contributions are accepted under the [Entro CLA](CLA.md); see [CONTRIBUTING.md](CONTRIBUTING.md).
+Copyright the Comelo contributors. Licensed under the [GNU Affero General Public License v3.0 only](LICENSE).
+Contributions are accepted under the [Comelo CLA](CLA.md); see [CONTRIBUTING.md](CONTRIBUTING.md).
 Third-party fonts (SIL OFL 1.1) and textures (CC0) keep their own licenses, listed in
 [assets/CREDITS.md](assets/CREDITS.md).

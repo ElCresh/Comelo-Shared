@@ -4,8 +4,8 @@ import 'package:flutter/painting.dart';
 
 import 'shadow_spec.dart';
 
-class EntroColors {
-  EntroColors._();
+class ComeloColors {
+  ComeloColors._();
   static const woodDarkTop = Color(0xFF5B3A1C);
   static const woodDarkBottom = Color(0xFF3E2612);
   static const woodLightTop = Color(0xFFC99A62);
@@ -60,8 +60,8 @@ class EntroColors {
   static const barEdgeLight = Color(0x1AFFFFFF);
 }
 
-class EntroEveningColors {
-  EntroEveningColors._();
+class ComeloEveningColors {
+  ComeloEveningColors._();
   static const paper = Color(0xFFE4D7B8);
   static const ink = Color(0xFF241F19);
   static const inkOnWood = Color(0xFFF5E6C8);
@@ -80,17 +80,17 @@ class EntroEveningColors {
   static const lampGlow = Color(0x73FFB45A);
 }
 
-class EntroShadows {
-  EntroShadows._();
-  static const raised = EntroShadowSpec(x: 0, y: 2, blur: 4, color: Color(0x66000000), inset: false);
-  static const shelf = EntroShadowSpec(x: 0, y: 4, blur: 6, color: Color(0x73000000), inset: false);
-  static const field = EntroShadowSpec(x: 0, y: 2, blur: 3, color: Color(0x59000000), inset: true);
-  static const engraveOnDark = EntroShadowSpec(x: 0, y: -1, blur: 0, color: Color(0x73000000), inset: false);
-  static const engraveOnLight = EntroShadowSpec(x: 0, y: 1, blur: 0, color: Color(0xB3FFFFFF), inset: false);
+class ComeloShadows {
+  ComeloShadows._();
+  static const raised = ComeloShadowSpec(x: 0, y: 2, blur: 4, color: Color(0x66000000), inset: false);
+  static const shelf = ComeloShadowSpec(x: 0, y: 4, blur: 6, color: Color(0x73000000), inset: false);
+  static const field = ComeloShadowSpec(x: 0, y: 2, blur: 3, color: Color(0x59000000), inset: true);
+  static const engraveOnDark = ComeloShadowSpec(x: 0, y: -1, blur: 0, color: Color(0x73000000), inset: false);
+  static const engraveOnLight = ComeloShadowSpec(x: 0, y: 1, blur: 0, color: Color(0xB3FFFFFF), inset: false);
 }
 
-class EntroRadii {
-  EntroRadii._();
+class ComeloRadii {
+  ComeloRadii._();
   static const double label = 2;
   static const double jar = 8;
   static const double sheet = 6;
@@ -98,8 +98,8 @@ class EntroRadii {
   static const double field = 13;
 }
 
-class EntroSizes {
-  EntroSizes._();
+class ComeloSizes {
+  ComeloSizes._();
   static const double labelText = 12;
   static const double padText = 15;
   static const double title = 18;
@@ -107,15 +107,15 @@ class EntroSizes {
   static const double padLine = 32;
 }
 
-class EntroFonts {
-  EntroFonts._();
+class ComeloFonts {
+  ComeloFonts._();
   static const hand = 'PatrickHand';
   static const title = 'Lora';
   static const body = 'Inter';
 }
 
-class EntroShapeLabels {
-  EntroShapeLabels._();
+class ComeloShapeLabels {
+  ComeloShapeLabels._();
   static const Map<String, Rect> rects = {
     'jar': Rect.fromLTWH(11, 38, 42, 26),
     'bottle': Rect.fromLTWH(15, 46, 34, 22),

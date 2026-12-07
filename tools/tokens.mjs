@@ -53,7 +53,7 @@ const EVENING_EXTRAS = ['wood-veil', 'wall-veil', 'lamp-glow'];
 
 export function toCss(t) {
   const lines = [];
-  const add = (group, name, value) => lines.push(`  --entro-${group}-${name}: ${value};`);
+  const add = (group, name, value) => lines.push(`  --comelo-${group}-${name}: ${value};`);
   for (const [n, v] of Object.entries(t.color)) add('color', n, v);
   for (const [n, v] of Object.entries(t.shadow)) add('shadow', n, cssShadow(v));
   for (const [n, v] of Object.entries(t.radius)) add('radius', n, `${v}px`);
@@ -61,8 +61,8 @@ export function toCss(t) {
   for (const [n, v] of Object.entries(t.font)) add('font', n, `"${v}"`);
   for (const [n, v] of Object.entries(t.shapes)) add('shape', `${n}-label`, v.label.join(' '));
   const evening = [];
-  for (const [n, v] of Object.entries(t.evening.color)) evening.push(`  --entro-color-${n}: ${v};`);
-  for (const n of EVENING_EXTRAS) evening.push(`  --entro-evening-${n}: ${t.evening[n]};`);
+  for (const [n, v] of Object.entries(t.evening.color)) evening.push(`  --comelo-color-${n}: ${v};`);
+  for (const n of EVENING_EXTRAS) evening.push(`  --comelo-evening-${n}: ${t.evening[n]};`);
   return `/* GENERATED FILE - DO NOT EDIT. Source: tokens/tokens.json */\n:root {\n${lines.join('\n')}\n}\n\n.dark {\n${evening.join('\n')}\n}\n`;
 }
 
@@ -79,25 +79,25 @@ export function toDart(t) {
     "import 'shadow_spec.dart';",
     '',
   ];
-  out.push(cls('EntroColors', Object.entries(t.color)
+  out.push(cls('ComeloColors', Object.entries(t.color)
     .map(([n, v]) => `static const ${camel(n)} = ${hexToDartColor(v)};`)));
-  out.push(cls('EntroEveningColors', [
+  out.push(cls('ComeloEveningColors', [
     ...Object.entries(t.evening.color).map(([n, v]) => `static const ${camel(n)} = ${hexToDartColor(v)};`),
     ...EVENING_EXTRAS.map((n) => `static const ${camel(n)} = ${hexToDartColor(t.evening[n])};`),
   ]));
-  out.push(cls('EntroShadows', Object.entries(t.shadow).map(([n, s]) =>
-    `static const ${camel(n)} = EntroShadowSpec(x: ${dartDouble(s.x)}, y: ${dartDouble(s.y)}, ` +
+  out.push(cls('ComeloShadows', Object.entries(t.shadow).map(([n, s]) =>
+    `static const ${camel(n)} = ComeloShadowSpec(x: ${dartDouble(s.x)}, y: ${dartDouble(s.y)}, ` +
     `blur: ${dartDouble(s.blur)}, color: ${hexToDartColor(s.color)}, inset: ${s.inset});`)));
-  out.push(cls('EntroRadii', Object.entries(t.radius)
+  out.push(cls('ComeloRadii', Object.entries(t.radius)
     .map(([n, v]) => `static const double ${camel(n)} = ${v};`)));
-  out.push(cls('EntroSizes', Object.entries(t.size)
+  out.push(cls('ComeloSizes', Object.entries(t.size)
     .map(([n, v]) => `static const double ${camel(n)} = ${v};`)));
-  out.push(cls('EntroFonts', Object.entries(t.font)
+  out.push(cls('ComeloFonts', Object.entries(t.font)
     .map(([n, v]) => `static const ${camel(n)} = '${v}';`)));
   const rects = Object.entries(t.shapes).map(([n, v]) => {
     const [x, y, w, h] = v.label;
     return `    '${n}': Rect.fromLTWH(${x}, ${y}, ${w}, ${h}),`;
   });
-  out.push(`class EntroShapeLabels {\n  EntroShapeLabels._();\n  static const Map<String, Rect> rects = {\n${rects.join('\n')}\n  };\n}\n`);
+  out.push(`class ComeloShapeLabels {\n  ComeloShapeLabels._();\n  static const Map<String, Rect> rects = {\n${rects.join('\n')}\n  };\n}\n`);
   return out.join('\n');
 }

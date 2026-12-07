@@ -305,11 +305,11 @@ test('rate limits on registration and invitations', () => {
     );
 });
 
-test('the source code example points to Entro-Web', () => {
+test('the source code example points to Comelo-Web', () => {
   const text = readFileSync(file, 'utf8');
   const urls = [...text.matchAll(/source_url: (\S+)/g)].map((m) => m[1]);
   assert.ok(urls.length > 0);
-  for (const url of urls) assert.equal(url, 'https://github.com/ElCresh/Entro-Web');
+  for (const url of urls) assert.equal(url, 'https://github.com/ElCresh/Comelo-Web');
 });
 
 test('changing the email needs the current password', () => {

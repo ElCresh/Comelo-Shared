@@ -1,16 +1,16 @@
-# Entro Contributor License Agreement
+# Comelo Contributor License Agreement
 
-This agreement applies to every Contribution You submit to any Entro repository
-(Entro-Web, Entro-App, Entro-Shared). It is a license grant: You keep the copyright in Your
+This agreement applies to every Contribution You submit to any Comelo repository
+(Comelo-Web, Comelo-App, Comelo-Shared). It is a license grant: You keep the copyright in Your
 Contributions.
 
 ## 1. Definitions
 
 - **"You"**: the individual or legal entity submitting a Contribution.
-- **"Maintainer"**: the owner of the Entro project (GitHub account `ElCresh`) and anyone the
+- **"Maintainer"**: the owner of the Comelo project (GitHub account `ElCresh`) and anyone the
   owner transfers the project to.
 - **"Contribution"**: any work of authorship, including code, documentation, artwork and
-  translations, that You submit to an Entro repository, for example as a pull request,
+  translations, that You submit to an Comelo repository, for example as a pull request,
   patch or issue attachment.
 
 ## 2. Copyright license
@@ -42,7 +42,7 @@ the date the litigation is filed.
 
 ## 5. The Maintainer's promise
 
-Every Contribution accepted into an Entro repository stays available to the public under the
+Every Contribution accepted into an Comelo repository stays available to the public under the
 GNU Affero General Public License version 3, or a later version of it, in addition to any
 other license the Maintainer chooses.
 
@@ -55,6 +55,6 @@ required to use any Contribution.
 
 When You open Your first pull request, comment on it with:
 
-> I have read the Entro CLA and I agree to it.
+> I have read the Comelo CLA and I agree to it.
 
-That comment applies to all Your future Contributions to Entro.
+That comment applies to all Your future Contributions to Comelo.

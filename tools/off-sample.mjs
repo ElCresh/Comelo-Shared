@@ -9,7 +9,7 @@ if (!out) {
   process.exit(1);
 }
 
-const UA = 'Entro-Shared/0.1 (https://github.com/ElCresh/Entro-Shared)';
+const UA = 'Comelo-Shared/0.1 (https://github.com/ElCresh/Comelo-Shared)';
 const BASE =
   'https://world.openfoodfacts.org/api/v2/search?countries_tags_en=italy' +
   '&fields=code,product_name,packagings,packaging_shapes_tags,categories_tags&page_size=100&page=';
