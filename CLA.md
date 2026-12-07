@@ -10,7 +10,7 @@ Contributions.
 - **"Maintainer"**: the owner of the Comelo project (GitHub account `ElCresh`) and anyone the
   owner transfers the project to.
 - **"Contribution"**: any work of authorship, including code, documentation, artwork and
-  translations, that You submit to an Comelo repository, for example as a pull request,
+  translations, that You submit to a Comelo repository, for example as a pull request,
   patch or issue attachment.
 
 ## 2. Copyright license
@@ -42,7 +42,7 @@ the date the litigation is filed.
 
 ## 5. The Maintainer's promise
 
-Every Contribution accepted into an Comelo repository stays available to the public under the
+Every Contribution accepted into a Comelo repository stays available to the public under the
 GNU Affero General Public License version 3, or a later version of it, in addition to any
 other license the Maintainer chooses.
 
