@@ -38,6 +38,8 @@ tags:
     description: Household state (places, products, items) and the operation log that changes it.
   - name: Barcodes
     description: Product data from Open Food Facts.
+  - name: Products
+    description: Product proposals from Open Food Facts, searched by name.
 paths:
   /instance:
     get:
@@ -1067,6 +1069,107 @@ paths:
               example:
                 error: lookup_unavailable
                 message: Product data is not available right now.
+  /products/search:
+    get:
+      operationId: searchProducts
+      tags: [Products]
+      summary: Search Open Food Facts products by name
+      description: |
+        Products of Open Food Facts whose name matches `q`, used to propose the fields of a new
+        product (data under the ODbL; credit Open Food Facts). The device never contacts Open
+        Food Facts directly.
+
+        The server normalizes the text (lower case, characters of the search query syntax
+        removed, spaces collapsed) and searches in the language of the account (`locale`;
+        the server default when it is not set), with English as a fallback. Results without a
+        product barcode (missing, invalid or in-store codes) or without a name are excluded;
+        at most 10 are returned. Answers are cached by normalized text and language for 7 days,
+        so the same search does not ask Open Food Facts again.
+
+        Searches that are not in the cache count towards a limit of the whole instance
+        (`COMELO_OFF_SEARCHES_PER_MINUTE`, 8 by default, under the limit Open Food Facts sets
+        for searches); when it is reached, or Open Food Facts does not answer, the answer is
+        503 `search_unavailable`. Each person can search at most 10 times a minute (429).
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Text to search, 3 to 100 characters after trimming.
+          schema:
+            type: string
+            minLength: 3
+            maxLength: 100
+          example: yogurt
+      responses:
+        '200':
+          description: Products found; `results` is empty when nothing matches.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductSearch'
+              examples:
+                found:
+                  summary: Two products found
+                  value:
+                    results:
+                      - barcode: '4006381333931'
+                        name: Greek yogurt
+                        brand: Example Dairy
+                        quantity: 4 x 125 g
+                        shape: jar
+                      - barcode: '8001234567897'
+                        name: Natural yogurt
+                        brand: null
+                        quantity: null
+                        shape: null
+                empty:
+                  summary: Nothing found
+                  value:
+                    results: []
+        '401':
+          $ref: '#/components/responses/Unauthenticated'
+        '422':
+          description: '`q` is missing, shorter than 3 or longer than 100 characters (`invalid_data`).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+              examples:
+                missing:
+                  summary: No text
+                  value:
+                    error: invalid_data
+                    message: The given data is not valid.
+                    errors:
+                      q: [The q field is required.]
+                tooShort:
+                  summary: Fewer than 3 characters
+                  value:
+                    error: invalid_data
+                    message: The given data is not valid.
+                    errors:
+                      q: [The q field must be at least 3 characters.]
+                tooLong:
+                  summary: More than 100 characters
+                  value:
+                    error: invalid_data
+                    message: The given data is not valid.
+                    errors:
+                      q: [The q field must not be greater than 100 characters.]
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+        '503':
+          description: |
+            The search is not in the cache and Open Food Facts could not be reached, or the
+            searches of the instance reached their limit (`search_unavailable`); retry later or
+            create the product by hand.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                error: search_unavailable
+                message: The product search is not available right now.
 components:
   securitySchemes:
     bearerAuth:
@@ -2922,3 +3025,58 @@ components:
           quantity: 4 x 125 g
           shape: jar
           categories: ['en:dairies', 'en:fermented-foods', 'en:yogurts']
+    ProductSearch:
+      type: object
+      description: Products of Open Food Facts that match a name search, at most 10.
+      required: [results]
+      additionalProperties: false
+      properties:
+        results:
+          type: array
+          maxItems: 10
+          items:
+            $ref: '#/components/schemas/ProductProposal'
+      examples:
+        - results:
+            - barcode: '4006381333931'
+              name: Greek yogurt
+              brand: Example Dairy
+              quantity: 4 x 125 g
+              shape: jar
+    ProductProposal:
+      type: object
+      description: |
+        One product of Open Food Facts proposed by a name search (data under the ODbL; credit
+        Open Food Facts). Texts are truncated to the lengths of the product fields they fill.
+      required: [barcode, name, brand, quantity, shape]
+      additionalProperties: false
+      properties:
+        barcode:
+          type: string
+          pattern: '^[0-9]{13}$'
+          description: Product barcode normalized to EAN-13; never an in-store code.
+        name:
+          type: string
+          maxLength: 150
+          description: Name in the language of the account, otherwise Open Food Facts `product_name`.
+        brand:
+          type: [string, 'null']
+          maxLength: 100
+          description: Open Food Facts brands, comma separated.
+        quantity:
+          type: [string, 'null']
+          maxLength: 50
+          description: Open Food Facts `quantity`, proposed as `package_description`.
+        shape:
+          description: |
+            Shape derived from Open Food Facts as for `BarcodeLookup.shape`; null if nothing
+            matches (clients then show `generic`).
+          anyOf:
+            - $ref: '#/components/schemas/Shape'
+            - type: 'null'
+      examples:
+        - barcode: '4006381333931'
+          name: Greek yogurt
+          brand: Example Dairy
+          quantity: 4 x 125 g
+          shape: jar
