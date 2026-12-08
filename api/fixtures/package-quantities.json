@@ -38,5 +38,8 @@
   { "text": "3,2 x 5", "units": null, "unit_quantity": null },
   { "text": "12 x 6 x 100 g", "units": null, "unit_quantity": null },
   { "text": "2\u00a0x\u00a0125\u00a0g", "units": 2, "unit_quantity": "125 g" },
-  { "text": "2 x 125 g + 2 x 125 G", "units": 2, "unit_quantity": "125 g" }
+  { "text": "2 x 125 g + 2 x 125 G", "units": 2, "unit_quantity": "125 g" },
+  { "text": "2×\u0661\u0662\u0665", "units": null, "unit_quantity": null },
+  { "text": "\uff12 x 125 g", "units": null, "unit_quantity": null },
+  { "text": "\u06642x6", "units": 2, "unit_quantity": "6" }
 ]
