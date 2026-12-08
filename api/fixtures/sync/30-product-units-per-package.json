@@ -1,0 +1,182 @@
+{
+  "description": "product.create stores units_per_package 6; product.update sets it to 1 (an explicit value); a later product.update without the field leaves it at 1.",
+  "initial": {
+    "places": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Fridge",
+        "type": "fridge",
+        "position": 0
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "name": "Freezer",
+        "type": "freezer",
+        "position": 1
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "name": "Pantry",
+        "type": "pantry",
+        "position": 2
+      }
+    ],
+    "deleted_places": [],
+    "products": [
+      {
+        "id": "20000000-0000-4000-8000-000000000001",
+        "barcode": "4006381333931",
+        "name": "Greek yogurt",
+        "brand": null,
+        "package_description": "4 x 125 g",
+        "shape": null,
+        "resolved_shape": "jar",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null,
+        "units_per_package": 4
+      },
+      {
+        "id": "20000000-0000-4000-8000-000000000002",
+        "barcode": null,
+        "name": "Frozen peas",
+        "brand": null,
+        "package_description": "450 g",
+        "shape": "bag",
+        "resolved_shape": "bag",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null,
+        "units_per_package": null
+      }
+    ],
+    "items": [],
+    "product_aliases": [],
+    "applied_operation_ids": [],
+    "other_household_ids": [
+      "50000000-0000-4000-8000-000000000001",
+      "50000000-0000-4000-8000-000000000002"
+    ]
+  },
+  "requests": [
+    {
+      "device": "A",
+      "received_at": "2026-12-06T09:00:00Z",
+      "operations": [
+        {
+          "id": "40000000-0000-4000-8000-000000000001",
+          "type": "product.create",
+          "occurred_at": "2026-12-06T08:55:00Z",
+          "data": {
+            "product_id": "20000000-0000-4000-8000-000000000003",
+            "name": "Mini cakes",
+            "package_description": "6 x 55 g",
+            "units_per_package": 6
+          }
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000002",
+          "type": "product.update",
+          "occurred_at": "2026-12-06T08:55:00Z",
+          "data": {
+            "product_id": "20000000-0000-4000-8000-000000000003",
+            "units_per_package": 1
+          }
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000003",
+          "type": "product.update",
+          "occurred_at": "2026-12-06T08:55:00Z",
+          "data": {
+            "product_id": "20000000-0000-4000-8000-000000000003",
+            "name": "Mini cakes box"
+          }
+        }
+      ],
+      "expected_results": [
+        {
+          "operation_id": "40000000-0000-4000-8000-000000000001",
+          "status": "applied"
+        },
+        {
+          "operation_id": "40000000-0000-4000-8000-000000000002",
+          "status": "applied"
+        },
+        {
+          "operation_id": "40000000-0000-4000-8000-000000000003",
+          "status": "applied"
+        }
+      ]
+    }
+  ],
+  "expected": {
+    "places": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "name": "Fridge",
+        "type": "fridge",
+        "position": 0
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000002",
+        "name": "Freezer",
+        "type": "freezer",
+        "position": 1
+      },
+      {
+        "id": "10000000-0000-4000-8000-000000000003",
+        "name": "Pantry",
+        "type": "pantry",
+        "position": 2
+      }
+    ],
+    "deleted_places": [],
+    "products": [
+      {
+        "id": "20000000-0000-4000-8000-000000000001",
+        "barcode": "4006381333931",
+        "name": "Greek yogurt",
+        "brand": null,
+        "package_description": "4 x 125 g",
+        "shape": null,
+        "resolved_shape": "jar",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null,
+        "units_per_package": 4
+      },
+      {
+        "id": "20000000-0000-4000-8000-000000000002",
+        "barcode": null,
+        "name": "Frozen peas",
+        "brand": null,
+        "package_description": "450 g",
+        "shape": "bag",
+        "resolved_shape": "bag",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null,
+        "units_per_package": null
+      },
+      {
+        "id": "20000000-0000-4000-8000-000000000003",
+        "barcode": null,
+        "name": "Mini cakes box",
+        "brand": null,
+        "package_description": "6 x 55 g",
+        "shape": null,
+        "resolved_shape": "generic",
+        "typical_shelf_life_days": null,
+        "opened_shelf_life_days": null,
+        "units_per_package": 1
+      }
+    ],
+    "items": [],
+    "product_aliases": [],
+    "applied_operation_ids": [
+      "40000000-0000-4000-8000-000000000001",
+      "40000000-0000-4000-8000-000000000002",
+      "40000000-0000-4000-8000-000000000003"
+    ],
+    "other_household_ids": [
+      "50000000-0000-4000-8000-000000000001",
+      "50000000-0000-4000-8000-000000000002"
+    ]
+  }
+}

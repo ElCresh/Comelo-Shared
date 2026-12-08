@@ -119,8 +119,8 @@ export function applyBatch(state, operations, { now } = {}) {
   const close = (item) => {
     if (item.count === 0) item.closed = true;
   };
-  // Items identical to `item` (same product, place and expiry, not opened, not closed),
-  // oldest first: created_at, then id. An opened item has no identical items.
+  // Items identical to `item` (same product, place, expiry and counts_pieces, not opened, not
+  // closed), oldest first: created_at, then id. An opened item has no identical items.
   const identicalTo = (item) =>
     item.opened_on != null
       ? []
@@ -132,6 +132,7 @@ export function applyBatch(state, operations, { now } = {}) {
               i.place_id === item.place_id &&
               i.expiry_date === item.expiry_date &&
               i.expiry_month_only === item.expiry_month_only &&
+              i.counts_pieces === item.counts_pieces &&
               i.opened_on == null &&
               !i.closed,
           )
@@ -291,6 +292,7 @@ export function applyBatch(state, operations, { now } = {}) {
           target.product_id === source.product_id &&
           target.expiry_date === source.expiry_date &&
           target.expiry_month_only === source.expiry_month_only &&
+          target.counts_pieces === source.counts_pieces &&
           target.place_id === d.place_id &&
           target.opened_on == null &&
           source.opened_on == null;
@@ -304,6 +306,29 @@ export function applyBatch(state, operations, { now } = {}) {
         s.items.push({ ...source, id: d.target_item_id, place_id: d.place_id, count: k, closed: false, created_at: now });
       }
       return k < d.count ? reduced('insufficient_count') : ok();
+    },
+    'item.split'(d) {
+      const item = findItem(d.item_id);
+      if (!item) return rejected('unknown_item');
+      if (item.closed) return rejected('item_closed');
+      if (item.counts_pieces) return rejected('already_split');
+      if (item.opened_on != null) {
+        if (findItem(d.new_item_id) || other.has(d.new_item_id)) return rejected('id_conflict');
+        // The opened package stays one opened piece; the others are new unopened pieces.
+        s.items.push({
+          ...item,
+          id: d.new_item_id,
+          count: d.units_per_package - 1,
+          opened_on: null,
+          opened_shelf_life_days: null,
+          counts_pieces: true,
+          created_at: now,
+        });
+      } else {
+        item.count *= d.units_per_package;
+      }
+      item.counts_pieces = true;
+      return ok();
     },
     'item.update'(d) {
       const item = findItem(d.item_id);

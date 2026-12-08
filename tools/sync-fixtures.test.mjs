@@ -34,6 +34,15 @@ const FIXTURES = [
   '20-move-target-mismatch',
   '21-move-reduced',
   '22-move-into-deleted-place',
+  '23-add-creates-pieces-item',
+  '24-consume-one-piece',
+  '25-split-unopened-item',
+  '26-split-opened-item',
+  '27-split-rejections',
+  '28-pieces-and-packages-not-identical',
+  '29-move-into-item-with-other-sign',
+  '30-product-units-per-package',
+  '31-add-without-counts-pieces',
 ];
 
 // The fixture schema refers to the contract with relative refs ("../../openapi.yaml#/...").
@@ -364,4 +373,21 @@ test('fixture schema accepts the fixture-only off_shape on products', () => {
   assert.ok(validate(fixture));
   fixture.initial.products[0].off_shape = 'nope';
   assert.ok(!validate(fixture));
+});
+
+test('reference: item.split data outside the contract is invalid_data', () => {
+  const { state, results } = applyBatch(
+    baseState(),
+    [
+      op(100, 'item.split', { item_id: ID(20), units_per_package: 1, new_item_id: ID(21) }),
+      op(101, 'item.split', { item_id: ID(20), units_per_package: 100, new_item_id: ID(21) }),
+      op(102, 'item.split', { item_id: ID(20), units_per_package: 4 }),
+    ],
+    { now: NOW },
+  );
+  assert.deepEqual(
+    results.map((r) => r.reason),
+    ['invalid_data', 'invalid_data', 'invalid_data'],
+  );
+  assert.equal(state.items.length, 1);
 });
