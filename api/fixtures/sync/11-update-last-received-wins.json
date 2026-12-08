@@ -32,7 +32,8 @@
         "shape": null,
         "resolved_shape": "jar",
         "typical_shelf_life_days": null,
-        "opened_shelf_life_days": null
+        "opened_shelf_life_days": null,
+        "units_per_package": null
       },
       {
         "id": "20000000-0000-4000-8000-000000000002",
@@ -43,7 +44,8 @@
         "shape": "bag",
         "resolved_shape": "bag",
         "typical_shelf_life_days": null,
-        "opened_shelf_life_days": null
+        "opened_shelf_life_days": null,
+        "units_per_package": null
       }
     ],
     "items": [
@@ -57,7 +59,8 @@
         "opened_on": null,
         "opened_shelf_life_days": null,
         "closed": false,
-        "created_at": "2026-12-01T10:00:00Z"
+        "created_at": "2026-12-01T10:00:00Z",
+        "counts_pieces": false
       }
     ],
     "product_aliases": [],
@@ -145,7 +148,8 @@
         "shape": null,
         "resolved_shape": "jar",
         "typical_shelf_life_days": null,
-        "opened_shelf_life_days": null
+        "opened_shelf_life_days": null,
+        "units_per_package": null
       },
       {
         "id": "20000000-0000-4000-8000-000000000002",
@@ -156,7 +160,8 @@
         "shape": "bag",
         "resolved_shape": "bag",
         "typical_shelf_life_days": null,
-        "opened_shelf_life_days": null
+        "opened_shelf_life_days": null,
+        "units_per_package": null
       }
     ],
     "items": [
@@ -170,7 +175,8 @@
         "opened_on": null,
         "opened_shelf_life_days": null,
         "closed": false,
-        "created_at": "2026-12-01T10:00:00Z"
+        "created_at": "2026-12-01T10:00:00Z",
+        "counts_pieces": false
       }
     ],
     "product_aliases": [],

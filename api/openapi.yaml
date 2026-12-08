@@ -811,6 +811,7 @@ paths:
                     resolved_shape: box
                     typical_shelf_life_days: null
                     opened_shelf_life_days: null
+                    units_per_package: null
                   - id: 5d3b1f9e-7a2c-4b6d-8e0f-1a3c5e7b9d2f
                     barcode: null
                     name: Apples
@@ -820,6 +821,7 @@ paths:
                     resolved_shape: bag
                     typical_shelf_life_days: 14
                     opened_shelf_life_days: null
+                    units_per_package: null
                 items:
                   - id: e2a4c6e8-0b1d-4f3a-8c5e-7a9b1d3f5e7a
                     product_id: 8a6e4c2b-0f1d-4e3a-9b7c-2d4f6a8c0e1b
@@ -830,6 +832,7 @@ paths:
                     opened_on: null
                     opened_shelf_life_days: null
                     closed: false
+                    counts_pieces: false
                     created_at: '2026-12-01T17:20:00Z'
                   - id: b8d0f2a4-6c8e-4a1b-9d3f-5e7a9c1b3d5f
                     product_id: 5d3b1f9e-7a2c-4b6d-8e0f-1a3c5e7b9d2f
@@ -840,6 +843,7 @@ paths:
                     opened_on: null
                     opened_shelf_life_days: null
                     closed: false
+                    counts_pieces: false
                     created_at: '2026-12-04T09:10:00Z'
                 product_aliases: []
         '401':
@@ -885,8 +889,8 @@ paths:
            product aliases, and the ids of deleted places in `deleted.places`.
         6. `cursor` is the household's last assigned value after the request.
 
-        Identical items: items of the same product (after aliases), place, `expiry_date` and
-        `expiry_month_only`, not opened and not closed. Devices show them as one row and
+        Identical items: items of the same product (after aliases), place, `expiry_date`,
+        `expiry_month_only` and `counts_pieces`, not opened and not closed. Devices show them as one row and
         turn an action on the row into operations on single items, oldest first. Two
         devices can then both take from the same oldest item, so the server spills over:
         when the item of a consume, discard, remove, open or move is closed or has fewer
@@ -906,14 +910,24 @@ paths:
           `reduced` `insufficient_count` only if the item and its identical items together
           had fewer. Counts never go below zero; an item at zero is closed. The three types
           differ only for statistics (eaten, wasted, entered by mistake).
-        - `item.open`: takes one package from the item (or, if it is closed, from its oldest
-          identical item) into a new opened item `new_item_id` with `count: 1`
-          (`already_opened`, `id_conflict`); a given `opened_shelf_life_days` also becomes
+        - `item.open`: takes one package (or piece) from the item (or, if it is closed, from its
+          oldest identical item) into a new opened item `new_item_id` with `count: 1`, which
+          copies `counts_pieces` (`already_opened`, `id_conflict`); a given `opened_shelf_life_days` also becomes
           the product's last used value.
         - `item.move`: moves `count` packages, with the same spill-over, to `place_id`, into
-          the identical item `target_item_id` if it exists (`target_mismatch` otherwise) or
-          into a new item with that id (`same_place`, `unknown_place`, `place_deleted`,
+          the identical item `target_item_id` if it exists (`target_mismatch` otherwise, also
+          when its `counts_pieces` differs) or into a new item with that id, which copies
+          `counts_pieces` (`same_place`, `unknown_place`, `place_deleted`,
           `insufficient_count`).
+        - `item.split`: turns an item that counts packages into one that counts pieces of
+          `data.units_per_package` each, trusting the value sent. An item that is not opened is
+          split in place (`count` x `units_per_package`, `counts_pieces` true; `new_item_id`
+          is not used). An opened item stays one opened piece and a new item `new_item_id`
+          gets the other `units_per_package - 1` unopened pieces, with the same product, place
+          and expiry and `created_at` set to the time the operation is applied (`id_conflict`).
+          `already_split` if the item already counts pieces; `item_closed` if it is closed,
+          with no spill-over to identical items. The pieces after the split are `count` x
+          `units_per_package`, or `units_per_package` for an opened item.
         - `item.update`, `product.update`, `place.update`: write only the fields present; the
           last one received by the server wins, field by field. `item.update` never changes
           count, place or product; opening fields need an opened item (`not_opened`) and
@@ -1286,6 +1300,7 @@ components:
               barcode: '4006381333931'
               name: Greek yogurt
               package_description: '4 x 125 g'
+              units_per_package: 4
           - id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f44
             type: product.update
             occurred_at: '2026-12-06T07:28:00Z'
@@ -1342,6 +1357,13 @@ components:
               item_id: e2a4c6e8-0b1d-4f3a-8c5e-7a9b1d3f5e7a
               expiry_date: '2027-06-01'
               expiry_month_only: true
+          - id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f4c
+            type: item.split
+            occurred_at: '2026-12-06T08:20:00Z'
+            data:
+              item_id: f1a3c5e7-9b0d-4f2a-8c4e-6a8b0c2d4e6f
+              units_per_package: 4
+              new_item_id: d3f5a7c9-1b2e-4c4a-9e6f-8a0b2c4d6e8f
           - id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f46
             type: item.consume
             occurred_at: '2026-12-06T08:42:00Z'
@@ -1353,7 +1375,9 @@ components:
       description: |
         Before the request the apples item had 6 packages, the pasta item 3 and the freezer
         was empty. The remove asked for 4 apples when 3 were left, so it is reduced and the
-        item is closed; the repeated consume is a duplicate.
+        item is closed; the repeated consume is a duplicate. The yogurt item with 3 closed
+        packages is split into 12 pieces (4 per package); the opened yogurt keeps counting
+        packages.
       value:
         results:
           - operation_id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f40
@@ -1381,6 +1405,8 @@ components:
             status: applied
           - operation_id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f4b
             status: applied
+          - operation_id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f4c
+            status: applied
           - operation_id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f46
             status: duplicate
         changes:
@@ -1399,16 +1425,18 @@ components:
               resolved_shape: jar
               typical_shelf_life_days: null
               opened_shelf_life_days: 3
+              units_per_package: 4
           items:
             - id: f1a3c5e7-9b0d-4f2a-8c4e-6a8b0c2d4e6f
               product_id: 3f9d7b5a-1c3e-4a6f-8d2b-4e6a8c0e2f4a
               place_id: 9b1f6c2e-4a7d-4e1b-8c3f-1d2e3f4a5b6c
-              count: 3
+              count: 12
               expiry_date: '2026-12-20'
               expiry_month_only: false
               opened_on: null
               opened_shelf_life_days: null
               closed: false
+              counts_pieces: true
               created_at: '2026-12-06T08:30:00Z'
             - id: a7c9e1b3-5d7f-4a9c-8e1b-3d5f7a9c1e3b
               product_id: 3f9d7b5a-1c3e-4a6f-8d2b-4e6a8c0e2f4a
@@ -1419,6 +1447,7 @@ components:
               opened_on: '2026-12-06'
               opened_shelf_life_days: 3
               closed: false
+              counts_pieces: false
               created_at: '2026-12-06T08:30:00Z'
             - id: b8d0f2a4-6c8e-4a1b-9d3f-5e7a9c1b3d5f
               product_id: 5d3b1f9e-7a2c-4b6d-8e0f-1a3c5e7b9d2f
@@ -1429,6 +1458,7 @@ components:
               opened_on: null
               opened_shelf_life_days: null
               closed: true
+              counts_pieces: false
               created_at: '2026-12-04T09:10:00Z'
             - id: e2a4c6e8-0b1d-4f3a-8c5e-7a9b1d3f5e7a
               product_id: 8a6e4c2b-0f1d-4e3a-9b7c-2d4f6a8c0e1b
@@ -1439,6 +1469,7 @@ components:
               opened_on: null
               opened_shelf_life_days: null
               closed: false
+              counts_pieces: false
               created_at: '2026-12-01T17:20:00Z'
             - id: 6b8d0f2a-4c6e-4b8d-9f1a-3c5e7a9b1d3f
               product_id: 8a6e4c2b-0f1d-4e3a-9b7c-2d4f6a8c0e1b
@@ -1449,6 +1480,7 @@ components:
               opened_on: null
               opened_shelf_life_days: null
               closed: false
+              counts_pieces: false
               created_at: '2026-12-06T08:30:00Z'
           product_aliases: []
           deleted:
@@ -1895,6 +1927,7 @@ components:
         - resolved_shape
         - typical_shelf_life_days
         - opened_shelf_life_days
+        - units_per_package
       additionalProperties: false
       properties:
         id:
@@ -1938,6 +1971,14 @@ components:
           type: [integer, 'null']
           minimum: 1
           description: Days the product keeps once opened, as last used.
+        units_per_package:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 99
+          description: |
+            Pieces in one package of a multipack ("4 x 125 g" has 4). Null means not decided and
+            behaves like 1. Changing it never changes existing items; it applies to later
+            additions and to `item.split`.
       examples:
         - id: 3f9d7b5a-1c3e-4a6f-8d2b-4e6a8c0e2f4a
           barcode: '4006381333931'
@@ -1948,10 +1989,12 @@ components:
           resolved_shape: jar
           typical_shelf_life_days: null
           opened_shelf_life_days: 3
+          units_per_package: null
     Item:
       type: object
       description: |
-        A batch: the same product, expiry and place, `count` packages. An item is closed
+        A batch: the same product, expiry and place, `count` packages (or pieces, when
+        `counts_pieces`). An item is closed
         exactly when `count` is 0; closed items stay for statistics and an `item.add` can
         reopen them (reopening is not opening). An opened item (`opened_on` not null) always
         has `count` 1 until it is closed. Count and place change only through movement
@@ -1971,6 +2014,7 @@ components:
         - opened_on
         - opened_shelf_life_days
         - closed
+        - counts_pieces
         - created_at
       additionalProperties: false
       properties:
@@ -2007,6 +2051,12 @@ components:
         closed:
           type: boolean
           description: True when `count` is 0.
+        counts_pieces:
+          type: boolean
+          description: |
+            False when `count` counts packages, true when it counts pieces of a multipack
+            (see `item.split`). Set when the item is created and never changed; items with a
+            different value are never identical.
         created_at:
           type: string
           format: date-time
@@ -2021,6 +2071,7 @@ components:
           opened_on: '2026-12-06'
           opened_shelf_life_days: 3
           closed: false
+          counts_pieces: false
           created_at: '2026-12-06T08:30:00Z'
     ProductAlias:
       type: object
@@ -2084,6 +2135,7 @@ components:
               resolved_shape: jar
               typical_shelf_life_days: null
               opened_shelf_life_days: null
+              units_per_package: null
           items:
             - id: f1a3c5e7-9b0d-4f2a-8c4e-6a8b0c2d4e6f
               product_id: 3f9d7b5a-1c3e-4a6f-8d2b-4e6a8c0e2f4a
@@ -2094,6 +2146,7 @@ components:
               opened_on: null
               opened_shelf_life_days: null
               closed: false
+              counts_pieces: false
               created_at: '2026-12-06T08:30:00Z'
           product_aliases: []
     Cursor:
@@ -2120,6 +2173,7 @@ components:
         - $ref: '#/components/schemas/ItemRemoveOperation'
         - $ref: '#/components/schemas/ItemOpenOperation'
         - $ref: '#/components/schemas/ItemMoveOperation'
+        - $ref: '#/components/schemas/ItemSplitOperation'
         - $ref: '#/components/schemas/ItemUpdateOperation'
       discriminator:
         propertyName: type
@@ -2135,6 +2189,7 @@ components:
           item.remove: '#/components/schemas/ItemRemoveOperation'
           item.open: '#/components/schemas/ItemOpenOperation'
           item.move: '#/components/schemas/ItemMoveOperation'
+          item.split: '#/components/schemas/ItemSplitOperation'
           item.update: '#/components/schemas/ItemUpdateOperation'
       examples:
         - id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f46
@@ -2446,6 +2501,31 @@ components:
             count: 2
             place_id: c4b8e2a6-6d1f-4a3c-b7e9-3f2a1b0c9d8e
             target_item_id: '6b8d0f2a-4c6e-4b8d-9f1a-3c5e7a9b1d3f'
+    ItemSplitOperation:
+      type: object
+      description: Splits an item that counts packages into pieces.
+      required: [id, type, occurred_at, data]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          const: item.split
+        occurred_at:
+          type: string
+          format: date-time
+        data:
+          $ref: '#/components/schemas/ItemSplitData'
+      examples:
+        - id: 41d2a6f0-1b3c-4e5d-8f7a-9b0c1d2e3f4c
+          type: item.split
+          occurred_at: '2026-12-06T08:20:00Z'
+          data:
+            item_id: f1a3c5e7-9b0d-4f2a-8c4e-6a8b0c2d4e6f
+            units_per_package: 4
+            new_item_id: d3f5a7c9-1b2e-4c4a-9e6f-8a0b2c4d6e8f
     ItemUpdateOperation:
       type: object
       description: Changes the expiry or the opening fields of an item.
@@ -2567,6 +2647,11 @@ components:
         opened_shelf_life_days:
           type: [integer, 'null']
           minimum: 1
+        units_per_package:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 99
+          description: Pieces per package; optional, so older clients that omit it leave it unchanged.
       examples:
         - product_id: 3f9d7b5a-1c3e-4a6f-8d2b-4e6a8c0e2f4a
           barcode: '4006381333931'
@@ -2609,6 +2694,11 @@ components:
         opened_shelf_life_days:
           type: [integer, 'null']
           minimum: 1
+        units_per_package:
+          type: [integer, 'null']
+          minimum: 1
+          maximum: 99
+          description: Pieces per package; optional, so older clients that omit it leave it unchanged.
       examples:
         - product_id: 3f9d7b5a-1c3e-4a6f-8d2b-4e6a8c0e2f4a
           brand: Example Dairy
@@ -2620,7 +2710,7 @@ components:
         item is reopened; the other fields of `data` are ignored. Otherwise the item is
         created (`unknown_product`, `unknown_place`, `id_conflict`); a deleted place is
         restored (`place_restored`). With `expiry_month_only`, `expiry_date` is stored as
-        the first day of its month.
+        the first day of its month. Without `counts_pieces` the item counts packages.
       required: [item_id, product_id, place_id, count]
       additionalProperties: false
       properties:
@@ -2642,6 +2732,12 @@ components:
         expiry_month_only:
           type: boolean
           default: false
+        counts_pieces:
+          type: boolean
+          default: false
+          description: |
+            Used only when the item is created: `count` is then a number of pieces, not of
+            packages. Ignored for an existing item, which keeps its own value.
       not:
         description: A month-only expiry needs a date.
         required: [expiry_month_only]
@@ -2665,7 +2761,7 @@ components:
       description: |
         Data of `item.consume`, `item.discard` and `item.remove`. Removes `count` packages
         from the item and, if it is closed or has fewer, the rest from its identical items
-        (same product, place and expiry, not opened, not closed), oldest first by
+        (same product, place, expiry and `counts_pieces`, not opened, not closed), oldest first by
         `created_at` then `id`. `applied` when all were taken; `reduced`
         `insufficient_count` only if the whole group had fewer; `item_closed` if the item is
         closed and has no identical items left. An item that reaches zero is closed.
@@ -2686,7 +2782,7 @@ components:
       type: object
       description: |
         Takes one package from the item into a new opened item `new_item_id` with `count` 1
-        and the same product, place and expiry. If the item is closed, the package comes
+        and the same product, place, expiry and `counts_pieces`. If the item is closed, the package comes
         from its oldest identical item (by `created_at`, then `id`); `item_closed` (no
         opened item is created) only if there is none. `already_opened`, `id_conflict`.
         Without `opened_shelf_life_days` the product's last
@@ -2718,9 +2814,9 @@ components:
         fewer, from its identical items, oldest first (`reduced` `insufficient_count` only if
         the whole group had fewer; `item_closed` if it is closed with no identical items
         left). If `target_item_id` exists it must be identical to the source
-        in the destination place (same product and expiry, both not opened), otherwise
-        `target_mismatch`; it is incremented and reopened if closed. Otherwise it is created
-        with the source's fields, opening included. `unknown_place`, `place_deleted`,
+        in the destination place (same product, expiry and `counts_pieces`, both not opened),
+        otherwise `target_mismatch`; it is incremented and reopened if closed. Otherwise it is
+        created with the source's fields, opening and `counts_pieces` included. `unknown_place`, `place_deleted`,
         `same_place`, `item_closed`, `id_conflict`.
       required: [item_id, count, place_id, target_item_id]
       additionalProperties: false
@@ -2744,6 +2840,48 @@ components:
           count: 2
           place_id: c4b8e2a6-6d1f-4a3c-b7e9-3f2a1b0c9d8e
           target_item_id: 6b8d0f2a-4c6e-4b8d-9f1a-3c5e7a9b1d3f
+    ItemSplitData:
+      type: object
+      description: |
+        Turns an item that counts packages into one that counts pieces of `units_per_package`
+        each. The server trusts the `units_per_package` sent (the one the person saw) and does
+        not compare it with the product's. `rejected` `item_closed` if the item is closed
+        (there is no spill-over to identical items), `already_split` if it already counts
+        pieces.
+
+        An item that is not opened is split in place, whole: it keeps its id, its `count` is
+        multiplied by `units_per_package` and `counts_pieces` becomes true. `new_item_id` is
+        not used.
+
+        An opened item (always `count` 1) stays one opened piece with `counts_pieces` true and
+        the same `opened_on` and `opened_shelf_life_days`; a new item `new_item_id` is created
+        with `units_per_package - 1` unopened pieces, `counts_pieces` true, the same product,
+        place and expiry, and `created_at` set to the time the server applied the operation.
+        `id_conflict` if `new_item_id` is already used.
+
+        The number of pieces after the split is `count` x `units_per_package` for an item that is
+        not opened and `units_per_package` (1 + the new item's) for an opened one. A row of
+        identical items is split with one `item.split` per item, all with the same
+        `units_per_package`.
+      required: [item_id, units_per_package, new_item_id]
+      additionalProperties: false
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        units_per_package:
+          type: integer
+          minimum: 2
+          maximum: 99
+          description: Pieces in one package, as the person saw it.
+        new_item_id:
+          type: string
+          format: uuid
+          description: Always sent; used only to split an opened item.
+      examples:
+        - item_id: f1a3c5e7-9b0d-4f2a-8c4e-6a8b0c2d4e6f
+          units_per_package: 4
+          new_item_id: d3f5a7c9-1b2e-4c4a-9e6f-8a0b2c4d6e8f
     ItemUpdateData:
       type: object
       description: |
@@ -2804,6 +2942,7 @@ components:
         | `item_closed` | `rejected` | an operation other than `item.add` on a closed item with no identical items left |
         | `item_opened` | `rejected` | `item.add` on an opened item |
         | `already_opened` | `rejected` | `item.open` on an opened item |
+        | `already_split` | `rejected` | `item.split` on an item that already counts pieces |
         | `not_opened` | `rejected` | `item.update` of opening fields on an item that is not opened |
         | `opened_on_required` | `rejected` | `item.update` with `opened_on: null` |
         | `same_place` | `rejected` | `item.move` to the source place |
@@ -2825,6 +2964,7 @@ components:
         - item_closed
         - item_opened
         - already_opened
+        - already_split
         - not_opened
         - opened_on_required
         - same_place
@@ -2931,6 +3071,7 @@ components:
               opened_on: null
               opened_shelf_life_days: null
               closed: false
+              counts_pieces: false
               created_at: '2026-12-04T09:10:00Z'
           product_aliases: []
           deleted:
@@ -2971,6 +3112,7 @@ components:
                 opened_on: null
                 opened_shelf_life_days: null
                 closed: false
+                counts_pieces: false
                 created_at: '2026-12-04T09:10:00Z'
             product_aliases: []
             deleted:

@@ -62,6 +62,7 @@ const PRODUCT_FIELDS = [
   'shape',
   'typical_shelf_life_days',
   'opened_shelf_life_days',
+  'units_per_package',
 ];
 
 const byOrder = (a, b) =>
@@ -239,6 +240,7 @@ export function applyBatch(state, operations, { now } = {}) {
         opened_on: null,
         opened_shelf_life_days: null,
         closed: false,
+        counts_pieces: d.counts_pieces ?? false,
         created_at: now,
       });
       return deleted ? ok('place_restored') : ok();
@@ -267,6 +269,7 @@ export function applyBatch(state, operations, { now } = {}) {
         opened_on: d.opened_on,
         opened_shelf_life_days: d.opened_shelf_life_days ?? product?.opened_shelf_life_days ?? null,
         closed: false,
+        counts_pieces: source.counts_pieces,
         created_at: now,
       });
       if (d.opened_shelf_life_days != null && product) {

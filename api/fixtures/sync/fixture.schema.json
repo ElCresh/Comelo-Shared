@@ -61,6 +61,7 @@
                   "resolved_shape",
                   "typical_shelf_life_days",
                   "opened_shelf_life_days",
+                  "units_per_package",
                   "off_shape"
                 ],
                 "additionalProperties": false,
@@ -91,6 +92,9 @@
                   },
                   "opened_shelf_life_days": {
                     "$ref": "../../openapi.yaml#/components/schemas/Product/properties/opened_shelf_life_days"
+                  },
+                  "units_per_package": {
+                    "$ref": "../../openapi.yaml#/components/schemas/Product/properties/units_per_package"
                   },
                   "off_shape": {
                     "description": "Shape derived from Open Food Facts data; null if none maps. Fixture-only.",

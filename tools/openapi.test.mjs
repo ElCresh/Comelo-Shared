@@ -159,7 +159,7 @@ test('every component schema and every 2xx response has an example', () => {
     }
 });
 
-// The 12 operation types and the required and optional fields of their `data`, as described
+// The 13 operation types and the required and optional fields of their `data`, as described
 // by the `*Data` schemas and exercised by api/fixtures/sync/.
 const OPERATION_DATA = {
   'place.create': { required: ['place_id', 'name', 'type', 'position'], optional: [] },
@@ -167,21 +167,22 @@ const OPERATION_DATA = {
   'place.delete': { required: ['place_id'], optional: [] },
   'product.create': {
     required: ['product_id'],
-    optional: ['barcode', 'name', 'brand', 'package_description', 'shape', 'typical_shelf_life_days', 'opened_shelf_life_days'],
+    optional: ['barcode', 'name', 'brand', 'package_description', 'shape', 'typical_shelf_life_days', 'opened_shelf_life_days', 'units_per_package'],
   },
   'product.update': {
     required: ['product_id'],
-    optional: ['barcode', 'name', 'brand', 'package_description', 'shape', 'typical_shelf_life_days', 'opened_shelf_life_days'],
+    optional: ['barcode', 'name', 'brand', 'package_description', 'shape', 'typical_shelf_life_days', 'opened_shelf_life_days', 'units_per_package'],
   },
   'item.add': {
     required: ['item_id', 'product_id', 'place_id', 'count'],
-    optional: ['expiry_date', 'expiry_month_only'],
+    optional: ['expiry_date', 'expiry_month_only', 'counts_pieces'],
   },
   'item.consume': { required: ['item_id', 'count'], optional: [] },
   'item.discard': { required: ['item_id', 'count'], optional: [] },
   'item.remove': { required: ['item_id', 'count'], optional: [] },
   'item.open': { required: ['item_id', 'new_item_id', 'opened_on'], optional: ['opened_shelf_life_days'] },
   'item.move': { required: ['item_id', 'count', 'place_id', 'target_item_id'], optional: [] },
+  'item.split': { required: ['item_id', 'units_per_package', 'new_item_id'], optional: [] },
   'item.update': {
     required: ['item_id'],
     optional: ['expiry_date', 'expiry_month_only', 'opened_on', 'opened_shelf_life_days'],
@@ -190,7 +191,7 @@ const OPERATION_DATA = {
 
 const REASONS = [
   'insufficient_count', 'merged', 'place_restored', 'unknown_item', 'unknown_product',
-  'unknown_place', 'item_closed', 'item_opened', 'already_opened', 'not_opened',
+  'unknown_place', 'item_closed', 'item_opened', 'already_opened', 'already_split', 'not_opened',
   'opened_on_required', 'same_place', 'target_mismatch', 'place_deleted', 'place_not_empty',
   'id_conflict', 'invalid_barcode', 'barcode_in_use', 'invalid_data', 'unsupported_operation',
 ];
@@ -375,4 +376,62 @@ test('effective expiry fixtures', () => {
     );
     assert.equal(effectiveExpiry(c), c.expected, key(c));
   }
+});
+
+test('item.split data is validated', () => {
+  const validate = compileSchema('ItemSplitData');
+  const data = (fields) => ({
+    item_id: 'f1a3c5e7-9b0d-4f2a-8c4e-6a8b0c2d4e6f',
+    units_per_package: 2,
+    new_item_id: 'd3f5a7c9-1b2e-4c4a-9e6f-8a0b2c4d6e8f',
+    ...fields,
+  });
+  assert.ok(validate(data({})), 'two pieces');
+  assert.ok(validate(data({ units_per_package: 99 })), 'ninety-nine pieces');
+  assert.ok(!validate(data({ units_per_package: 1 })), 'one piece is not a split');
+  assert.ok(!validate(data({ units_per_package: 100 })), 'at most 99');
+  assert.ok(!validate(data({ units_per_package: 2.5 })), 'integer');
+  assert.ok(!validate(data({ extra: true })), 'no extra field');
+  const { new_item_id, ...noNew } = data({});
+  assert.ok(!validate(noNew), 'new_item_id is required');
+  const reason = deref(doc.components.schemas.OperationResult.properties.reason);
+  assert.ok(reason.enum.includes('already_split'));
+  assert.match(reason.description, /`already_split` | `rejected` |/);
+});
+
+test('Product requires units_per_package and Item requires counts_pieces', () => {
+  const { Product, Item } = doc.components.schemas;
+  assert.ok(Product.required.includes('units_per_package'));
+  assert.deepEqual(Product.properties.units_per_package.type, ['integer', 'null']);
+  assert.equal(Product.properties.units_per_package.minimum, 1);
+  assert.equal(Product.properties.units_per_package.maximum, 99);
+  assert.ok(Item.required.includes('counts_pieces'));
+  assert.equal(Item.properties.counts_pieces.type, 'boolean');
+});
+
+test('older clients may omit the new fields', () => {
+  const add = compileSchema('ItemAddData');
+  assert.ok(
+    add({
+      item_id: 'f1a3c5e7-9b0d-4f2a-8c4e-6a8b0c2d4e6f',
+      product_id: '3f9d7b5a-1c3e-4a6f-8d2b-4e6a8c0e2f4a',
+      place_id: '9b1f6c2e-4a7d-4e1b-8c3f-1d2e3f4a5b6c',
+      count: 1,
+    }),
+    'item.add without counts_pieces',
+  );
+  assert.ok(add({
+    item_id: 'f1a3c5e7-9b0d-4f2a-8c4e-6a8b0c2d4e6f',
+    product_id: '3f9d7b5a-1c3e-4a6f-8d2b-4e6a8c0e2f4a',
+    place_id: '9b1f6c2e-4a7d-4e1b-8c3f-1d2e3f4a5b6c',
+    count: 4,
+    counts_pieces: true,
+  }), 'item.add with counts_pieces');
+  const update = compileSchema('ProductUpdateData');
+  const productId = '3f9d7b5a-1c3e-4a6f-8d2b-4e6a8c0e2f4a';
+  assert.ok(update({ product_id: productId, name: 'Yogurt' }), 'product.update without units_per_package');
+  assert.ok(update({ product_id: productId, units_per_package: 4 }));
+  assert.ok(update({ product_id: productId, units_per_package: null }));
+  assert.ok(!update({ product_id: productId, units_per_package: 100 }));
+  assert.ok(compileSchema('ProductCreateData')({ product_id: productId, name: 'Yogurt' }), 'product.create');
 });
