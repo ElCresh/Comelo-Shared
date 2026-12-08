@@ -9,18 +9,17 @@ const barcodes = JSON.parse(readFileSync('api/fixtures/barcodes.json', 'utf8'));
 
 // Reference implementation of the barcode rule (cases in api/fixtures/barcodes.json).
 // Digits only, 8, 12 or 13 characters; 12 and 13 digit codes are padded to 13 digits,
-// 8 digit codes are padded to 13 digits as well. Restricted codes are in-store or
-// restricted-circulation prefixes and must never be looked up on Open Food Facts:
-// a normalized EAN-13 starting with 02, 04 or 20-29, or an EAN-8 starting with 0 or 2.
+// 8 digit codes are padded to 13 digits as well and are never restricted (store-brand
+// EAN-8 codes are looked up). Restricted codes are in-store or restricted-circulation
+// prefixes and must never be looked up on Open Food Facts: a 12 or 13 digit code whose
+// normalized EAN-13 starts with 02, 04 or 20-29.
 export function classifyBarcode(code) {
   if (!/^\d+$/.test(code) || ![8, 12, 13].includes(code.length)) {
     return { normalized: null, restricted: false };
   }
   const normalized = code.padStart(13, '0');
-  let restricted;
-  if (code.length === 8) {
-    restricted = code[0] === '0' || code[0] === '2';
-  } else {
+  let restricted = false;
+  if (code.length !== 8) {
     const prefix = Number(normalized.slice(0, 2));
     restricted = prefix === 2 || prefix === 4 || (prefix >= 20 && prefix <= 29);
   }
@@ -65,7 +64,8 @@ test('barcode fixtures are consistent', () => {
     '8076809513753': { normalized: '8076809513753', restricted: false },
     '2012345678906': { normalized: '2012345678906', restricted: true },
     '212345678908': { normalized: '0212345678908', restricted: true },
-    '20123450': { normalized: '0000020123450', restricted: true },
+    '20123450': { normalized: '0000020123450', restricted: false },
+    '20158408': { normalized: '0000020158408', restricted: false },
     '12345': { normalized: null, restricted: false },
     '80768095137a3': { normalized: null, restricted: false },
   };

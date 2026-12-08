@@ -28,14 +28,14 @@ const operationValidators = (() => {
 })();
 
 // Barcode rule (cases in api/fixtures/barcodes.json): digits only, 8, 12 or 13 characters,
-// padded to 13. Restricted codes (in-store or restricted circulation) do not identify a
-// product: operations reject them like invalid codes.
+// padded to 13. Restricted 12 and 13 digit codes (in-store or restricted circulation) do not
+// identify a product: operations reject them like invalid codes. 8 digit codes (EAN-8,
+// including store brands) are never restricted.
 export function normalizeBarcode(code) {
   if (!/^\d+$/.test(code) || ![8, 12, 13].includes(code.length)) return { valid: false, barcode: null };
   const normalized = code.padStart(13, '0');
-  let restricted;
-  if (code.length === 8) restricted = code[0] === '0' || code[0] === '2';
-  else {
+  let restricted = false;
+  if (code.length !== 8) {
     const prefix = Number(normalized.slice(0, 2));
     restricted = prefix === 2 || prefix === 4 || (prefix >= 20 && prefix <= 29);
   }

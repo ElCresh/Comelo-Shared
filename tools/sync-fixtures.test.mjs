@@ -242,7 +242,7 @@ test('reference: restricted barcodes are rejected, never cleared', () => {
     baseState(),
     [
       op(100, 'product.create', { product_id: ID(11), barcode: '2012345678906', name: 'Ham' }),
-      op(101, 'product.update', { product_id: ID(10), barcode: '20123450' }),
+      op(101, 'product.update', { product_id: ID(10), barcode: '2912345678908' }),
     ],
     { now: NOW },
   );

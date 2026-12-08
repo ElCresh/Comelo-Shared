@@ -1001,10 +1001,11 @@ paths:
         The device never contacts Open Food Facts directly.
 
         Codes that are not 8, 12 or 13 digits are 422 `invalid_barcode`. In-store and
-        restricted-circulation codes (EAN-13 prefixes `02`, `04`, `20`-`29`, or EAN-8 codes
-        starting with `0` or `2`, such as variable-weight labels from the deli counter) do not
+        restricted-circulation codes (EAN-13 prefixes `02`, `04`, `20`-`29`, such as
+        variable-weight labels from the deli counter) do not
         identify a product: they are never looked up and are 422 `restricted_barcode`; the
-        product is then created without a barcode.
+        product is then created without a barcode. EAN-8 codes are never restricted: store-brand
+        products carry them, so they are normalized to 13 digits and looked up like any other.
       responses:
         '200':
           description: Lookup result; `found` is false when Open Food Facts does not know the code.

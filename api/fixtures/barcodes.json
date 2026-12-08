@@ -17,7 +17,12 @@
   {
     "code": "20123450",
     "normalized": "0000020123450",
-    "restricted": true
+    "restricted": false
+  },
+  {
+    "code": "20158408",
+    "normalized": "0000020158408",
+    "restricted": false
   },
   {
     "code": "12345",
@@ -52,7 +57,7 @@
   {
     "code": "02345678",
     "normalized": "0000002345678",
-    "restricted": true
+    "restricted": false
   },
   {
     "code": "12345670",
