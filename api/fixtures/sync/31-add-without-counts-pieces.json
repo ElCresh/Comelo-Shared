@@ -1,5 +1,5 @@
 {
-  "description": "An item.add without counts_pieces (an older app) creates an item that counts packages. item.open and item.move to a new item copy counts_pieces true from an item that counts pieces.",
+  "description": "An item.add without counts_pieces (an older app) creates an item that counts packages. item.open and item.move to a new item copy counts_pieces true from an item that counts pieces. An item.add with counts_pieces true onto an existing item that counts packages only increments it: the item keeps counts_pieces false.",
   "initial": {
     "places": [
       {
@@ -61,6 +61,19 @@
         "closed": false,
         "created_at": "2026-12-01T10:00:00Z",
         "counts_pieces": true
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000005",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 1,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-01T10:00:00Z",
+        "counts_pieces": false
       }
     ],
     "product_aliases": [],
@@ -107,6 +120,19 @@
             "place_id": "10000000-0000-4000-8000-000000000002",
             "target_item_id": "30000000-0000-4000-8000-000000000004"
           }
+        },
+        {
+          "id": "40000000-0000-4000-8000-000000000004",
+          "type": "item.add",
+          "occurred_at": "2026-12-06T08:55:00Z",
+          "data": {
+            "item_id": "30000000-0000-4000-8000-000000000005",
+            "product_id": "20000000-0000-4000-8000-000000000001",
+            "place_id": "10000000-0000-4000-8000-000000000001",
+            "count": 2,
+            "expiry_date": "2026-12-20",
+            "counts_pieces": true
+          }
         }
       ],
       "expected_results": [
@@ -120,6 +146,10 @@
         },
         {
           "operation_id": "40000000-0000-4000-8000-000000000003",
+          "status": "applied"
+        },
+        {
+          "operation_id": "40000000-0000-4000-8000-000000000004",
           "status": "applied"
         }
       ]
@@ -225,13 +255,27 @@
         "closed": false,
         "created_at": "2026-12-06T09:00:00Z",
         "counts_pieces": true
+      },
+      {
+        "id": "30000000-0000-4000-8000-000000000005",
+        "product_id": "20000000-0000-4000-8000-000000000001",
+        "place_id": "10000000-0000-4000-8000-000000000001",
+        "count": 3,
+        "expiry_date": "2026-12-20",
+        "expiry_month_only": false,
+        "opened_on": null,
+        "opened_shelf_life_days": null,
+        "closed": false,
+        "created_at": "2026-12-01T10:00:00Z",
+        "counts_pieces": false
       }
     ],
     "product_aliases": [],
     "applied_operation_ids": [
       "40000000-0000-4000-8000-000000000001",
       "40000000-0000-4000-8000-000000000002",
-      "40000000-0000-4000-8000-000000000003"
+      "40000000-0000-4000-8000-000000000003",
+      "40000000-0000-4000-8000-000000000004"
     ],
     "other_household_ids": [
       "50000000-0000-4000-8000-000000000001",
