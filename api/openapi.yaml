@@ -997,7 +997,7 @@ paths:
         Product data from Open Food Facts, used to propose the fields of a new product. The
         server normalizes the code to EAN-13 (12 and 8 digit codes are padded with leading
         zeros) and answers from its shared cache; on a miss it asks Open Food Facts and
-        caches the answer, "not found" included (`found: false`, retried after 30 days).
+        caches the answer, "not found" included (`found: false`, retried after 1 day).
         The device never contacts Open Food Facts directly.
 
         Codes that are not 8, 12 or 13 digits are 422 `invalid_barcode`. In-store and
