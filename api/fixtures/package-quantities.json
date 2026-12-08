@@ -1,0 +1,22 @@
+[
+  { "text": "2 x 125 g", "units": 2, "unit_quantity": "125 g" },
+  { "text": "2 x125 g", "units": 2, "unit_quantity": "125 g" },
+  { "text": "2 x 125g", "units": 2, "unit_quantity": "125 g" },
+  { "text": "8 x 42g", "units": 8, "unit_quantity": "42 g" },
+  { "text": "6 x 100 g", "units": 6, "unit_quantity": "100 g" },
+  { "text": "2×125", "units": 2, "unit_quantity": "125" },
+  { "text": "330 g (6 x 55 g)", "units": 6, "unit_quantity": "55 g" },
+  { "text": "390 ml (6 x 65 ml)", "units": 6, "unit_quantity": "65 ml" },
+  { "text": "6 x 1,5 l", "units": 6, "unit_quantity": "1,5 l" },
+  { "text": "4X125G", "units": 4, "unit_quantity": "125 G" },
+  { "text": "4*125 g", "units": 4, "unit_quantity": "125 g" },
+  { "text": "2 x 125 g, 2 x 125 g", "units": 2, "unit_quantity": "125 g" },
+  { "text": "500 g", "units": null, "unit_quantity": null },
+  { "text": "1 x 500 g", "units": null, "unit_quantity": null },
+  { "text": "100 x 2 g", "units": null, "unit_quantity": null },
+  { "text": "2 x 125 g + 2 x 100 g", "units": null, "unit_quantity": null },
+  { "text": "2 x 125 g + 3 x 125 g", "units": null, "unit_quantity": null },
+  { "text": "", "units": null, "unit_quantity": null },
+  { "text": null, "units": null, "unit_quantity": null },
+  { "text": "Confezione da 4", "units": null, "unit_quantity": null }
+]
