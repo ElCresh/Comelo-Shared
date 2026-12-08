@@ -1375,7 +1375,7 @@ components:
       description: |
         Before the request the apples item had 6 packages, the pasta item 3 and the freezer
         was empty. The remove asked for 4 apples when 3 were left, so it is reduced and the
-        item is closed; the repeated consume is a duplicate. The yogurt item with 3 closed
+        item is closed; the repeated consume is a duplicate. The yogurt item with 3 unopened
         packages is split into 12 pieces (4 per package); the opened yogurt keeps counting
         packages.
       value:

@@ -396,7 +396,7 @@ test('item.split data is validated', () => {
   assert.ok(!validate(noNew), 'new_item_id is required');
   const reason = deref(doc.components.schemas.OperationResult.properties.reason);
   assert.ok(reason.enum.includes('already_split'));
-  assert.match(reason.description, /`already_split` | `rejected` |/);
+  assert.match(reason.description, /\| `already_split` \| `rejected` \|/);
 });
 
 test('Product requires units_per_package and Item requires counts_pieces', () => {
